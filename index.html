@@ -2706,7 +2706,7 @@
           </div>
         </section>
         <section id="book-cards">
-          <h3>Cards · 66 in the deck</h3>
+          <h3>Cards · 65 in the deck</h3>
           <p>
             Start with <strong>four cards</strong>. Draw at most
             <strong>one replacement at the start of each turn</strong>, only
@@ -2727,7 +2727,7 @@
                       d="M16 3 20 12 30 16 20 20 16 30 12 20 3 16 12 12Z"
                       fill="#9ddfba"
                     /></svg></span
-                >Reroll ×14
+                >Reroll ×10
               </h4>
               <p>Replace your movement roll before your first step.</p>
             </section>
@@ -2751,7 +2751,7 @@
                       d="M16 3 20 12 30 16 20 20 16 30 12 20 3 16 12 12Z"
                       fill="#9ddfba"
                     /></svg></span
-                >Flood ×3
+                >Flood ×7
               </h4>
               <p>
                 During your turn, choose the center of a complete 3 × 3 area containing no living animal. Blue flooded squares block all movement and resource access until the start of round R+2. Starting habitats are protected so revival always remains possible; on the default board the central habitat is one logical tile.
@@ -3125,7 +3125,7 @@
           <button class="prototype-tool" data-brush="roundabout"><span>🔄</span>Roundabout</button>
           <button class="prototype-tool" data-brush="erase"><span>🧽</span>Erase</button>
         </div>
-        <div class="prototype-action-grid"><button id="preset-parallel">Map A · Parallel highways</button><button id="preset-crossroads">Map B · Crossroads</button></div><div class="prototype-action-grid"><button id="prototype-clear">New blank board</button><button id="prototype-undo">Undo</button><button id="prototype-redo">Redo</button><button id="prototype-save">Save layout</button><button id="prototype-load">Load layout</button><button id="prototype-preview">Preview</button></div>
+        <div class="prototype-action-grid"><button id="preset-parallel">Map A · Parallel highways (4 lanes)</button><button id="preset-crossroads">Map B · Crossroads</button></div><div class="prototype-action-grid"><button id="prototype-clear">New blank board</button><button id="prototype-undo">Undo</button><button id="prototype-redo">Redo</button><button id="prototype-save">Save layout</button><button id="prototype-load">Load layout</button><button id="prototype-preview">Preview</button></div>
         <input type="file" id="prototype-file" accept="application/json,.json" hidden>
         <button class="primary" id="prototype-deploy">Deploy custom board</button><button id="prototype-default">Restore default board</button>
         <small id="prototype-message" role="status">Click anywhere for an independent 3×3 road. Drag to extend a road in real time. Branch, intersect or connect roads. Only selected edge squares are filled.</small>
@@ -3171,7 +3171,7 @@
         const CARDS = {
           reroll: {
             name: "Reroll",
-            count: 14,
+            count: 10,
             icon: "↻",
             text: "Replace your movement roll before taking your first step.",
           },
@@ -3181,7 +3181,7 @@
             icon: "+1",
             text: "Add one step to your current movement.",
           },
-          flood: {name: "Flood", count: 3, icon: "🌊", text: "Choose an animal-free 3 × 3 zone. Blocks all entry for two rounds; can cover resources."},
+          flood: {name: "Flood", count: 7, icon: "🌊", text: "Choose an animal-free 3 × 3 zone. Blocks all entry for two rounds; can cover resources."},
           bridge: {name: "Wildlife Bridge", count: 2, icon: "🌉", text: "Cross one adjacent road immediately, without movement cost or road traffic checks. Choose a safe opposite bank."},
           street: {
             name: "Safe Streets",
@@ -5955,7 +5955,14 @@
               }
               if(kind==='home')g.append(svg('text',{x:q.x,y:q.y+5*zoom,'text-anchor':'middle','font-size':15*zoom,'pointer-events':'none'},'⌂'));
               if((kind==='food'||kind==='rich')&&!game.harvested.has(key(r,s)))fruit(g,p,kind==='rich');
-              if(kind==='road'&&override?.axis){
+              if(kind==='road'&&Number.isInteger(override?.highwayLane)&&override.highwayLane<3){
+                const cp=squareCoordinate(r,s), z=(cp.z+.49)*SQUARE_UNIT;
+                const left=project({x:(cp.x-.5)*SQUARE_UNIT,z},.09);
+                const right=project({x:(cp.x+.5)*SQUARE_UNIT,z},.09);
+                const center=override.highwayLane===1;
+                g.append(svg('path',{d:`M${left.x} ${left.y}L${right.x} ${right.y}`,fill:'none',stroke:center?'#f7df7b':'#e2e7e8','stroke-width':(center?1.65:.85)*zoom,...(center?{}:{'stroke-dasharray':`${3*zoom} ${2.5*zoom}`}), 'pointer-events':'none'}));
+              }
+              if(kind==='road'&&override?.axis&&!Number.isInteger(override.highwayLane)){
                 const xy0=squareCoordinate(r,s);
                 const maxEdge=RESOURCE+SQUARE_HOME;
                 let linked=0;
@@ -7311,7 +7318,12 @@
             }
           }
           const lines=svg('g',{'id':'prototype-road-lines','pointer-events':'none'});protoGrid.append(lines);
-          for(let z=-maxN;z<=maxN;z++)for(let x=-maxN;x<=maxN;x++)if(isAxis(x,z))markPath(lines,x,z);
+          for(let z=-maxN;z<=maxN;z++)for(let x=-maxN;x<=maxN;x++)if(isAxis(x,z)&&!Number.isInteger(entryAt(x,z).highwayLane))markPath(lines,x,z);
+          for(let z=-maxN;z<=maxN;z++)for(let x=-maxN;x<=maxN;x++){
+            const t=entryAt(x,z);if(t?.type!=='road'||!Number.isInteger(t.highwayLane)||t.highwayLane>=3)continue;
+            const center=t.highwayLane===1;
+            lines.append(svg('path',{d:`M${x-.5} ${z+.49} H${x+.5}`,stroke:center?'#ffdf6c':'#e2e7e8','stroke-width':center?.16:.08,...(center?{}:{'stroke-dasharray':'.28 .16'}),fill:'none'}));
+          }
           for(let z=-maxN;z<=maxN;z++)for(let x=-maxN;x<=maxN;x++)if(typeAt(x,z)==='roundabout'){
             lines.append(svg('circle',{cx:x,cy:z,r:1,class:'roundabout-mark'}));
           }
@@ -7439,7 +7451,13 @@
           const h=(center)=>{for(let x=-n;x<=n;x++)for(let z=center-1;z<=center+1;z++)setTile(x,z,'road',z===center);};
           const v=(center)=>{for(let z=-n;z<=n;z++)for(let x=center-1;x<=center+1;x++)setTile(x,z,'road',x===center);};
           for(let x=-n;x<=n;x++)for(let z=-n;z<=n;z++)proto.tiles[cellId(x,z)]={type:'green'};
-          if(which==='parallel'){h(-7);h(-2);}else{h(9);v(-12);}
+          if(which==='parallel'){
+            // Four traversable lanes per highway, with two green median rows.
+            for(const start of [-9,-3])for(let x=-n;x<=n;x++)for(let lane=0;lane<4;lane++){
+              const z=start+lane;
+              proto.tiles[cellId(x,z)]={type:'road',...(lane===1?{axis:true}:{}),highwayLane:lane};
+            }
+          }else{h(9);v(-12);}
           for(let i=0;i<count;i++){
             const x=which==='parallel'?-n+2+(i%4)*2:-n+1+(i%2)*2;
             const z=n-1-Math.floor(i/(which==='parallel'?4:2))*2;

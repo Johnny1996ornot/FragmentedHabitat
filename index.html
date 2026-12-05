@@ -369,6 +369,8 @@
       .board.panning .tile {
         cursor: move;
       }
+      @keyframes floodPulse {50% {filter:drop-shadow(0 0 6px #5ee0ff);opacity:.72;}}
+      .flood-water {animation:floodPulse 1.8s ease-in-out infinite;pointer-events:none;}
       .tile > :not(.tile-top) {
         pointer-events: none;
       }
@@ -2566,7 +2568,7 @@
             <strong>sun / even = hit</strong>. Passing through requires no
             check. Every later road stop needs a fresh check, even if the
             previous one was safe. The same check is required after a push, a
-            Scarecrow move, or an evade that lands on a road.
+            an evade that lands on a road.
           </p>
           <h4>
             <span class="book-mark" aria-hidden="true"
@@ -2712,7 +2714,7 @@
             play any number of eligible cards; rescue and competition-response
             cards can be used outside your turn when their conditions apply.
             There are no extra card draws for contests, traffic or hunters. When
-            the deck empties, shuffle discarded cards into a new draw pile.
+            the deck empties, shuffle discarded cards into a new draw pile. Prototype maps use food-return mode, with player-specific homes and no default circular officer patrol. The original board retains its officer rules.
             Click the card icon beside a player’s name, or the deck, to view
             cards and use an eligible one.
           </p>
@@ -2749,12 +2751,11 @@
                       d="M16 3 20 12 30 16 20 20 16 30 12 20 3 16 12 12Z"
                       fill="#9ddfba"
                     /></svg></span
-                >Scarecrow ×6
+                >Flood ×3
               </h4>
               <p>
-                Play only during your turn. Choose an opponent's animal and move
-                it one adjacent block in any direction. Resolve the destination's
-                effects. Animals at home and settlers are protected.
+                During your turn, choose the center of a complete 3 × 3 area containing no living animal. Blue flooded squares block all movement and resource access until the start of round R+2. Starting habitats are protected so revival always remains possible; on the default board the central habitat is one logical tile.
+              </p></section><section class="rule-card"><h4>Wildlife Bridge ×2</h4><p>During your turn, cross one contiguous road directly from an adjacent land square to the first land square on the opposite side. No road traffic checks or movement points are required. Floods, predators and occupied landing squares block the crossing. Normal destination effects apply.
               </p>
             </section>
             <section class="rule-card">
@@ -3124,7 +3125,7 @@
           <button class="prototype-tool" data-brush="roundabout"><span>🔄</span>Roundabout</button>
           <button class="prototype-tool" data-brush="erase"><span>🧽</span>Erase</button>
         </div>
-        <div class="prototype-action-grid"><button id="prototype-clear">New blank board</button><button id="prototype-undo">Undo</button><button id="prototype-redo">Redo</button><button id="prototype-save">Save layout</button><button id="prototype-load">Load layout</button><button id="prototype-preview">Preview</button></div>
+        <div class="prototype-action-grid"><button id="preset-parallel">Map A · Parallel highways</button><button id="preset-crossroads">Map B · Crossroads</button></div><div class="prototype-action-grid"><button id="prototype-clear">New blank board</button><button id="prototype-undo">Undo</button><button id="prototype-redo">Redo</button><button id="prototype-save">Save layout</button><button id="prototype-load">Load layout</button><button id="prototype-preview">Preview</button></div>
         <input type="file" id="prototype-file" accept="application/json,.json" hidden>
         <button class="primary" id="prototype-deploy">Deploy custom board</button><button id="prototype-default">Restore default board</button>
         <small id="prototype-message" role="status">Click anywhere for an independent 3×3 road. Drag to extend a road in real time. Branch, intersect or connect roads. Only selected edge squares are filled.</small>
@@ -3136,11 +3137,12 @@
       globalThis.FHTile=(r,s)=>{
         const proto=globalThis.FHPrototype;
         if(!proto.active)return null;
+        const tiles=proto.playTiles||proto.tiles;
         if(r===0){
           const cx=(s%11)-5,cz=Math.floor(s/11)-5;
-          return proto.tiles[`c:${cx}:${cz}`]||{type:'ground'};
+          return tiles[`c:${cx}:${cz}`]||{type:'ground'};
         }
-        return proto.tiles[`${r}:${s}`]||{type:'ground'};
+        return tiles[`${r}:${s}`]||{type:'ground'};
       };
     </script>
     <script id="game-engine">
@@ -3179,12 +3181,8 @@
             icon: "+1",
             text: "Add one step to your current movement.",
           },
-          back: {
-            name: "Scarecrow",
-            count: 6,
-            icon: "🪶",
-            text: "Play only during your turn. Move one opponent's animal one adjacent block in any direction. Resolve the destination's effects.",
-          },
+          flood: {name: "Flood", count: 3, icon: "🌊", text: "Choose an animal-free 3 × 3 zone. Blocks all entry for two rounds; can cover resources."},
+          bridge: {name: "Wildlife Bridge", count: 2, icon: "🌉", text: "Cross one adjacent road immediately, without movement cost or road traffic checks. Choose a safe opposite bank."},
           street: {
             name: "Safe Streets",
             count: 4,
@@ -3421,6 +3419,7 @@
               Array(c.count).fill(type),
             );
             this.discard = [];
+            this.floods = [];
             for (let i = this.deck.length - 1; i > 0; i--) {
               const j = Math.floor(rng() * (i + 1));
               [this.deck[i], this.deck[j]] = [this.deck[j], this.deck[i]];
@@ -3434,6 +3433,7 @@
             );
           }
           laneSize(r) {
+            if(r===0&&globalThis.FHPrototype.active)return 121;
             return this.boardShape === "square" && r > 0
               ? 8 * (r + SQUARE_HOME)
               : SECTORS;
@@ -3563,7 +3563,55 @@
             const s = this.homeSector(owner);
             return [wrap(s - 1), s, wrap(s + 1)];
           }
-          neighbours(r, s, owner = this.active) {
+          neighbours(r,s,owner=this.active){
+            return this.rawNeighbours(r,s,owner).filter(p=>!this.floodAt(p.r,p.s));
+          }
+          floodAt(r,s){return this.floods.find(f=>f.until>this.round && f.cells.some(p=>key(p.r,p.s)===key(r,s)));}
+          floodCells(r,s){
+            if(!globalThis.FHPrototype.active && r===0)return [];
+            const a=squareCoordinate(r,s),cells=[];
+            for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
+              const p=squarePosition(a.x+dx,a.z+dz);
+              if(p.r>RESOURCE || (!globalThis.FHPrototype.active && p.r===0))return [];
+              if(this.tokens.some(t=>!t.out && key(t.r,t.s)===key(p.r,p.s)) || this.floodAt(p.r,p.s) || (globalThis.FHPrototype.active && this.isHome(p.r,p.s)))return [];
+              cells.push(p);
+            }
+            return cells;
+          }
+          floodTargets(){
+            const out=[];
+            for(let z=-RESOURCE-SQUARE_HOME+1;z<RESOURCE+SQUARE_HOME;z++)for(let x=-RESOURCE-SQUARE_HOME+1;x<RESOURCE+SQUARE_HOME;x++){
+              const p=squarePosition(x,z);if(this.floodCells(p.r,p.s).length===9)out.push(p);
+            }return out;
+          }
+          roadAt(r,s){return globalThis.FHPrototype.active?globalThis.FHTile(r,s)?.type==='road':ROAD.has(r);}
+          bridgeTargets(){
+            const t=this.token;if(!t||t.out||t.settled||this.roadAt(t.r,t.s)||(!globalThis.FHPrototype.active&&t.r===0))return [];
+            const a=squareCoordinate(t.r,t.s),out=[];
+            for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+              let crossed=false;
+              for(let i=1;i<=2*(RESOURCE+SQUARE_HOME);i++){
+                const p=squarePosition(a.x+i*dx,a.z+i*dz);
+                if(p.r>RESOURCE||this.floodAt(p.r,p.s))break;
+                if(this.roadAt(p.r,p.s)){crossed=true;continue;}
+                if(crossed&&!this.tokens.some(v=>!v.out&&key(v.r,v.s)===key(p.r,p.s))&&!this.predatorAt(p.r,p.s))out.push(p);
+                break;
+              }
+            }return out;
+          }
+          placeFlood(r,s){
+            if(this.phase!=='flood-place')return false;
+            const cells=this.floodCells(r,s);if(cells.length!==9)return false;
+            this.floods.push({cells,until:this.round+2});this.phase=this.cardResume;this.cardResume=null;
+            this.record(`Flood blocks nine squares until round ${this.round+2}.`);return true;
+          }
+          crossBridge(r,s){
+            if(this.phase!=='bridge-cross'||!this.bridgeTargets().some(p=>key(p.r,p.s)===key(r,s)))return false;
+            const t=this.token;this.phase=this.cardResume;this.cardResume=null;
+            t.r=r;t.s=s;this.steps++;this.record(`${this.name(t)} crossed using Wildlife Bridge.`);
+            this.collect(t);return true;
+          }
+          rawNeighbours(r, s, owner = this.active) {
             if (this.boardShape === "square") {
               if (r === 0){
                 if(globalThis.FHPrototype.active){
@@ -3733,6 +3781,7 @@
             this.hazardPatrol = false;
             if (this.checkEnd()) return;
             this.round++;
+            this.floods = this.floods.filter(f => f.until > this.round);
             this.active = this.turnOrder.find((id) => this.alive(id)) ?? -1;
             if (this.active < 0) {
               this.phase = "finished";
@@ -3742,7 +3791,7 @@
             this.selected = this.animals()[0]?.id ?? null;
             this.phase = "roll";
             this.record(
-              `Round ${this.round}. Officers have finished their patrol.`,
+              `Round ${this.round}. ${globalThis.FHPrototype.active?"New round begins.":"Officers have finished their patrol."}`,
             );
             this.replenish();
           }
@@ -3940,11 +3989,12 @@
             if (this.mode === "reverse" && r === RESOURCE)
               this.token.entrySector = this.token.s;
             this.token.r = r;
-            this.token.s = r ? this.wrapLane(r, s) : 0;
+            this.token.s = (r || globalThis.FHPrototype.active) ? this.wrapLane(r, s) : 0;
             this.collect(this.token);
             return true;
           }
           collect(t) {
+            if(this.floodAt(t.r,t.s))return;
             if (
               this.mode === "reverse" &&
               t.r === RESOURCE &&
@@ -4030,7 +4080,7 @@
               done();
               return;
             }
-            if (t.r === ISLAND && this.officers.some((p) => p.s === t.s)) {
+            if (!globalThis.FHPrototype.active && t.r === ISLAND && this.officers.some((p) => p.s === t.s)) {
               this.escortHome(t, done);
               return;
             }
@@ -4189,6 +4239,7 @@
             } else {
               this.predIndex = 0;
               this.predatorRolls = [];
+              if(globalThis.FHPrototype.active){this.finishRound();return;}
               this.phase = "police";
               this.hazardPatrol = true;
               this.record(
@@ -4318,7 +4369,7 @@
               this.hit(loser, "edge", after);
             } else {
               loser.r = r;
-              loser.s = r ? this.wrapLane(r, s) : 0;
+              loser.s = (r || globalThis.FHPrototype.active) ? this.wrapLane(r, s) : 0;
               this.collect(loser);
               if (this.phase === "finished") return;
               if (this.phase === "hunter") {
@@ -4435,8 +4486,8 @@
             if (type === "reroll")
               return this.phase === "move" && this.steps === 0;
             if (type === "step") return this.phase === "move";
-            if (type === "back")
-              return this.phase === "move" && this.backwardTargets().length > 0;
+            if(type==='flood')return owner===this.active && ['roll','move','turn-end'].includes(this.phase)&&this.floodTargets().length>0;
+            if(type==='bridge')return owner===this.active && ['move'].includes(this.phase)&&this.bridgeTargets().length>0;
             if (type === "street") return this.phase === "traffic";
             if (type === "dead")
               return (
@@ -4464,7 +4515,7 @@
               this.remaining = this.lastRoll = this.dice();
             else if (c.type === "step" || c.type === "sprint")
               this.remaining += c.type === "step" ? 1 : 2;
-            else if (c.type === "back") this.phase = "card-target";
+            else if(c.type==='flood'||c.type==='bridge'){this.cardResume=this.phase;this.phase=c.type==='flood'?'flood-place':'bridge-cross';}
             else if (c.type === "block") {
               this.cardResume = this.phase;
               this.placement = { kind: "card", target: null, done: () => { this.phase = this.cardResume; this.cardResume = null; } };
@@ -4553,7 +4604,7 @@
             const t = this.tokens.find((t) => t.id === this.cardEnemy);
             if (this.mode === "reverse" && r === RESOURCE) t.entrySector = t.s;
             t.r = r;
-            t.s = r ? this.wrapLane(r, s) : 0;
+            t.s = (r || globalThis.FHPrototype.active) ? this.wrapLane(r, s) : 0;
             this.cardEnemy = null;
             const done = () => {
               if (this.phase !== "finished") this.phase = "move";
@@ -4577,9 +4628,13 @@
           greenPlacements(t) {
             if (!t) {
               const spaces = [];
+              if(globalThis.FHPrototype.active){
+                for(let r=0;r<=RESOURCE;r++)for(let s=0;s<this.laneSize(r);s++)if(globalThis.FHTile(r,s)?.type==='green'&&!this.floodAt(r,s)&&!this.occupied(r,s)&&!this.predatorAt(r,s))spaces.push({r,s});
+                return spaces;
+              }
               for (const r of PREDATOR_LANES) {
                 for (let s = 0; s < this.laneSize(r); s++) {
-                  if (!this.occupied(r, s) && !this.predatorAt(r, s)) spaces.push({r, s});
+                  if (!this.floodAt(r,s) && !this.occupied(r, s) && !this.predatorAt(r, s)) spaces.push({r, s});
                 }
               }
               return spaces;
@@ -4769,7 +4824,7 @@
             this.pending = null;
             const t = this.tokens.find((t) => t.id === p.token);
             t.r = r;
-            t.s = r ? this.wrapLane(r, s) : 0;
+            t.s = (r || globalThis.FHPrototype.active) ? this.wrapLane(r, s) : 0;
             this.record(`${this.name(t)} used Camouflage and escaped with ${t.cargo} carried food. The predator remains in place.`);
             this.resolveLanding(t, p.done, true);
             return true;
@@ -4788,7 +4843,7 @@
             this.pending = null;
             const t = this.tokens.find((t) => t.id === p.token);
             t.r = r;
-            t.s = r ? this.wrapLane(r, s) : 0;
+            t.s = (r || globalThis.FHPrototype.active) ? this.wrapLane(r, s) : 0;
             this.record(
               `${this.name(t)} evaded to an adjacent block. No second Stealth Check.`,
             );
@@ -5770,7 +5825,7 @@
             innerWidth <= 800 ? "100 0 900 850" : "0 0 1100 850",
           );
           const possible =
-              game.phase === "evade"
+              game.phase === 'flood-place' ? game.floodTargets() : game.phase === 'bridge-cross' ? game.bridgeTargets() : game.phase === "evade"
                 ? game.evadeSpaces()
                 : game.phase === "camouflage-evade"
                   ? game.camouflageSpaces()
@@ -5887,11 +5942,13 @@
             );
             const q = project(p);
             const override=globalThis.FHTile(r,s);
+            const flood=game.floodAt(r,s);
+            if(flood){g.append(svg('polygon',{points:polygon(points),fill:'#219ed8','fill-opacity':'.82',stroke:'#9cecff','stroke-width':2*zoom,class:'flood-water'}));}
             if (globalThis.FHPrototype.active) {
               const kind=override?.type||'ground';
               // Prototype center uses 121 ordinary interactive one-square cells.
               // No visual overlay or inherited giant default habitat.
-              if(kind==='tree')tree(g,p,.42);
+              if(kind==='tree'||kind==='home')tree(g,p,.42);
               if(kind==='roundabout'){
                 const circle=svg('circle',{cx:q.x,cy:q.y,r:10*zoom,fill:'#397c55',stroke:'#f5dc88','stroke-width':2*zoom,'pointer-events':'none'});
                 g.append(circle,svg('text',{x:q.x,y:q.y+4*zoom,'text-anchor':'middle','font-size':15*zoom,fill:'#ffe4a0','pointer-events':'none'},'⟳'));
@@ -6143,7 +6200,7 @@
                 }),
               );
             }
-            if (r === ISLAND) {
+            if (r === ISLAND && !globalThis.FHPrototype.active) {
               if (game.isRefuge(r, s)) {
                 g.classList.add("refuge");
                 const inset = points.map((a) => ({
@@ -6358,6 +6415,8 @@
             });
             const choose = () => {
               if (suppressClick || moveMode) return;
+              if(game.phase==='flood-place'){act(()=>game.placeFlood(r,s));return;}
+              if(game.phase==='bridge-cross'){act(()=>game.crossBridge(r,s));return;}
               if (
                 r === 0 &&
                 game.mode === "reverse" &&
@@ -6530,6 +6589,8 @@
             push: "Winner: choose where to push the loser.",
             draw: `Player ${game.pendingDraw?.owner + 1}: click the deck to draw your card.`,
             rescue: `${response.animal}: use a rescue card or accept the hit.`,
+            'flood-place':'Choose a glowing center square for an empty 3 × 3 flood zone.',
+            'bridge-cross':'Choose the glowing opposite bank to cross safely.',
             "card-target": "Choose an enemy animal to move.",
             "card-destination":
               "Choose a glowing adjacent space for the enemy. Hazards apply.",
@@ -7369,6 +7430,27 @@
         $('prototype-launch').onclick=()=>{try{if(!Object.keys(proto.tiles).length)proto.tiles=blankPrototype();drawPrototypeGrid();if(typeof protoDialog.showModal==='function')protoDialog.showModal();else protoDialog.setAttribute('open','');}catch(error){console.error('Prototype builder:',error);alert('Prototype editor error: '+error.message);}};
         $('prototype-close').onclick=()=>protoDialog.close();
         document.querySelectorAll('.prototype-tool').forEach(button=>button.addEventListener('click',()=>{proto.brush=button.dataset.brush;if(proto.brush==='road-single'){proto.roadEnd=null;proto.roadDone=false;}document.querySelectorAll('.prototype-tool').forEach(b=>b.classList.toggle('selected',b===button));protoStatus('Selected '+button.textContent.trim());}));
+        function loadPreset(which){
+          snapshot();proto.tiles=blankPrototype();proto.roadEnd=null;proto.roadDone=false;
+          const n=maxN;
+          const requested=$('prototype-player-count').value;
+          const count=requested==='auto'?2:Number(requested);
+          // Three-cell roads with uninterrupted painted centerlines.
+          const h=(center)=>{for(let x=-n;x<=n;x++)for(let z=center-1;z<=center+1;z++)setTile(x,z,'road',z===center);};
+          const v=(center)=>{for(let z=-n;z<=n;z++)for(let x=center-1;x<=center+1;x++)setTile(x,z,'road',x===center);};
+          for(let x=-n;x<=n;x++)for(let z=-n;z<=n;z++)proto.tiles[cellId(x,z)]={type:'green'};
+          if(which==='parallel'){h(-7);h(-2);}else{h(9);v(-12);}
+          for(let i=0;i<count;i++){
+            const x=which==='parallel'?-n+2+(i%4)*2:-n+1+(i%2)*2;
+            const z=n-1-Math.floor(i/(which==='parallel'?4:2))*2;
+            proto.tiles[cellId(x,z)]={type:'home',owner:i};
+          }
+          for(const [x,z] of [[n-2,-n+2],[n-4,-n+2],[n-6,-n+2],[n-2,-n+4],[n-4,-n+4],[n-2,-n+6]])proto.tiles[cellId(x,z)]={type:'food'};
+          proto.tiles[cellId(n-2,-n+2)]={type:'rich'};
+          drawPrototypeGrid();protoStatus((which==='parallel'?'Parallel highways':'Crossroads')+' loaded for '+count+' players. Deploy to play, or edit first.');
+        }
+        $('preset-parallel').onclick=()=>loadPreset('parallel');
+        $('preset-crossroads').onclick=()=>loadPreset('crossroads');
         $('prototype-clear').onclick=()=>{snapshot();proto.tiles=blankPrototype();proto.roadEnd=null;proto.roadDone=false;drawPrototypeGrid();protoStatus('Blank light-green board ready.');};
         $('prototype-undo').onclick=()=>{if(!protoHistory.length)return;protoFuture.push({tiles:structuredClone(proto.tiles),end:proto.roadEnd,done:proto.roadDone});const prev=protoHistory.pop();proto.tiles=prev.tiles;proto.roadEnd=prev.end;proto.roadDone=prev.done;drawPrototypeGrid();protoStatus('Last edit undone.');};
         $('prototype-redo').onclick=()=>{if(!protoFuture.length)return;protoHistory.push({tiles:structuredClone(proto.tiles),end:proto.roadEnd,done:proto.roadDone});const next=protoFuture.pop();proto.tiles=next.tiles;proto.roadEnd=next.end;proto.roadDone=next.done;drawPrototypeGrid();protoStatus('Edit restored.');};
@@ -7410,8 +7492,9 @@
           }
           if(!preservedDefaultGame && !proto.active)preservedDefaultGame=game;
           proto.startHomes=homes;
+          proto.playTiles=structuredClone(proto.tiles);
           proto.active=true;
-          game=new Game({players,target:game.target,mode:game.mode,shape:'square',predatorCount:game.predatorCount,predatorRollMode:game.predatorRollMode,capacity:game.capacity});
+          game=new Game({players,target:game.target,mode:'classic',shape:'square',predatorCount:game.predatorCount,predatorRollMode:game.predatorRollMode,capacity:game.capacity});
           game.tokens.forEach(token=>{const home=homes[token.owner];token.r=home.r;token.s=home.s;token.customHomeInitialized=true;});
           defaultResources=game.resourceSpaces.slice();defaultRich=new Set(game.goldenSpaces);
           applyPrototypeResources();

@@ -2101,7 +2101,7 @@
           ></div>
           <p id="goal" class="goal"></p>
           <p id="turn-help" class="turn-help"></p>
-          <div class="control-actions">
+          <p id="computer-status" style="color:var(--mint);font-size:12px;margin-top:6px"></p><div class="control-actions">
             <button id="phase-action" class="btn primary" hidden></button
             ><button id="response-cards" class="btn" hidden>
               View response cards</button
@@ -2963,7 +2963,7 @@
           <option>7</option>
           <option>8</option>
         </select></label
-      ><label
+      ><div id="computer-settings" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div><label
         >Legacy food setting (unused)
         <select id="target">
           <option selected>10</option>
@@ -6809,7 +6809,8 @@
             row.append(face(p.animal.toLowerCase()));
             const name = document.createElement("div");
             const bold = document.createElement("strong");
-            bold.textContent = `Player ${p.id + 1} · ${p.animal}`;
+            bold.textContent = `Player ${p.id + 1} · ${p.animal}${isComputer(p.id) ? " · CPU" : ""}`;
+            if(isComputer(p.id)) row.classList.add("computer-player");
             const small = document.createElement("small");
             small.textContent = `${game.plotScore(p.id)} habitat plots · ${game.animals(p.id).length + game.settlers(p.id).length} surviving animals`;
             name.append(bold, small);
@@ -6823,6 +6824,7 @@
               `Player ${p.id + 1} cards, ${p.hand.length} held`,
             );
             card.onclick = () => openHand(p.id);
+            card.disabled=isComputer(p.id);
             row.append(card);
             const food = document.createElement("div");
             food.className = "food";
@@ -6863,6 +6865,7 @@
             $("board-mode").textContent = game.shared ? "Same Dispersal" :
             game.mode === "reverse" ? "Classic mode" : "Colonization";
           globalThis.qaGame = game;
+          updateComputerUI();
         }
         let rolling = false,
           autoPredators = false,
@@ -7612,6 +7615,100 @@
         $('shared-launch').onclick=$('shared-help').onclick=()=>$('shared-dialog').showModal();
         $('shared-start').onclick=()=>startShared(true);$('shared-classic').onclick=()=>startShared(false);
         $('shared-rules').innerHTML=`<h3>How a round works</h3><p>Player 1 rolls once, then may play one Action card or skip. All animals move individually in cyclic player order, using that roll. Player 2 then rolls once and may play an Action card; all animals move again. Repeat until every surviving player has led a roll. Only then does the round end and flood durations advance. Officers retain their original end-of-round patrol. Stop early or stay in place if desired. Quick Sprint and Extra Block benefit the roller only; Reroll replaces the shared result for everyone.</p><p>Protection cards are played by the affected owner when their existing trigger occurs, including outside their own lead turn. Flood blocks entry; it does not directly trigger a rescue card. Wildlife Bridge is available during movement. The shared mode keeps one champion per player; recruitment is disabled. The Classic food, habitat, traffic, predator and contest rules still apply. Claim habitat before your lead roll. Draw one replacement at the start of your lead turn if below four cards.</p><h3>Cards · 68 total</h3>${['Action','Protection','Action / Protection'].map(group=>`<h4>${group}</h4>${Object.entries(CARDS).filter(([k])=>cardClass(k)===group).map(([k,c])=>`<div class="rule-card"><strong>${c.icon} ${c.name} ×${c.count}</strong><p>${k==='reroll'?'Replace the shared roll before anyone moves.':k==='block'?'Place a predator on an empty green square before movement.':c.text}</p></div>`).join('')}`).join('')}`;
+        // Local, rule-based computer opponent. No network or hidden information.
+        const computerConfig = [false,true,false,false,false,false,false,false];
+        let computerTimer = null, computerBusy = false;
+        const isComputer = id => computerConfig[id] === true;
+        function computerSettings(){
+          const count=Number($('player-count').value), host=$('computer-settings');
+          host.replaceChildren();
+          for(let i=0;i<count;i++){
+            const label=document.createElement('label');label.textContent=`Player ${i+1} · ${ANIMALS[i]}`;
+            const select=document.createElement('select');select.id=`controller-${i}`;
+            for(const [value,text] of [['human','Human'],['computer','Computer']]){const o=document.createElement('option');o.value=value;o.textContent=text;select.append(o);}
+            select.value=isComputer(i)?'computer':'human';if(i===0){select.value='human';select.disabled=true;} label.append(select);host.append(label);
+          }
+        }
+        $('player-count').addEventListener('change',()=>{for(let i=1;i<8;i++){const s=$(`controller-${i}`);if(s)computerConfigDraft[i]=s.value==='computer';}computerSettingsDraft();});
+        let computerConfigDraft=computerConfig.slice();
+        function computerSettingsDraft(){const backup=computerConfig.slice();computerConfig.splice(0,8,...computerConfigDraft);computerSettings();computerConfig.splice(0,8,...backup);}
+        const settingsBefore=$('settings').onclick; $('settings').onclick=()=>{computerConfigDraft=computerConfig.slice();settingsBefore();computerSettingsDraft();};
+        const applyBefore=$('apply-settings').onclick; $('apply-settings').onclick=()=>{for(let i=1;i<8;i++){const s=$(`controller-${i}`);if(s)computerConfigDraft[i]=s.value==='computer';}computerConfig.splice(0,8,...computerConfigDraft);applyBefore();};
+        function decisionOwner(g){
+          if(['finished','extinction','opener-complete'].includes(g.phase))return null;
+          if(g.phase==='police'||g.phase==='predators')return g.active;
+          if(['rescue','traffic','hunter','stealth','evade','camouflage-evade'].includes(g.phase))return g.cardOwner();
+          if(g.phase==='contest-review')return g.tokens.find(t=>t.id===g.contest?.loser)?.owner;
+          if(['contest-food','push'].includes(g.phase))return g.tokens.find(t=>t.id===g.contest?.winner)?.owner;
+          if(['predator-place','predator-source'].includes(g.phase)&&g.placement?.aiOwner!=null)return g.placement.aiOwner;
+          return g.active;
+        }
+        // Preserve the decision owner when a protection card opens a placement phase.
+        const beforeAIUse=GP.useCard; GP.useCard=function(owner,index){const result=beforeAIUse.call(this,owner,index);if(result&&this.placement)this.placement.aiOwner=owner;return result;};
+        const beforeAIAdd=GP.addPredator;GP.addPredator=function(r,s,done){const owner=decisionOwner(this);const result=beforeAIAdd.call(this,r,s,done);if(this.placement?.kind==='pool')this.placement.aiOwner=owner;return result;};
+        const isGreen=(g,p)=>globalThis.FHPrototype.active?globalThis.FHTile(p.r,p.s)?.type==='green':PREDATOR_LANES.includes(p.r);
+        function risk(g,p){let score=g.roadAt(p.r,p.s)?2:isGreen(g,p)?1.1:0;const a=squareCoordinate(p.r,p.s);if(g.predatorAt(p.r,p.s))score+=20;else if(g.predators.some(v=>{const b=squareCoordinate(v.r,v.s);return Math.max(Math.abs(a.x-b.x),Math.abs(a.z-b.z))<=1;}))score+=2.5;if(!globalThis.FHPrototype.active&&p.r===ISLAND&&g.officers.some(v=>v.s===p.s))score+=8;return score;}
+        function goal(g,t,p){if(g.mode==='reverse')return p.r===RESOURCE?1:0;if(t.cargo||t.loaded)return g.isHome(p.r,p.s,t.owner)?1:0;const proto=globalThis.FHPrototype.active, tile=globalThis.FHTile(p.r,p.s);if(g.harvested.has(proto?key(p.r,p.s):p.s))return 0;if(proto)return tile?.type==='rich'?2:tile?.type==='food'?1:0;return p.r===RESOURCE&&g.resourceSpaces.includes(p.s)?(g.goldenSpaces.has(p.s)?2:1):0;}
+        // Weighted graph search: legal first steps, accessible destinations, risk at this turn's landing.
+        function plan(g,t,options,budget=1){if(!t||!options.length)return null;const start=key(t.r,t.s), seen=new Map([[start,0]]), queue=[];let best=null,bestScore=Infinity;const visited=g.aiVisited||new Set();
+          const insert=(p,first,cost,depth)=>{const k=key(p.r,p.s);if(cost>=(seen.get(k)??Infinity))return;seen.set(k,cost);queue.push({p,first,cost,depth});};
+          for(const p of options)insert(p,p,1+risk(g,p)*(budget===1?1.5:.12)+(visited.has(key(p.r,p.s))?2:0)+(g.occupied(p.r,p.s,[t.id])?3:0),1);
+          while(queue.length){queue.sort((a,b)=>b.cost-a.cost);const node=queue.pop();if(node.cost!==seen.get(key(node.p.r,node.p.s)))continue;const v=goal(g,t,node.p);if(v){const score=node.cost-(v===2?1.2:0);if(score<bestScore){bestScore=score;best=node.first;}if(node.cost>bestScore+2)break;}
+            if(node.depth>65||node.cost>bestScore+3)continue;
+            for(const p of g.neighbours(node.p.r,node.p.s,t.owner)){if(g.predatorAt(p.r,p.s)||g.occupied(p.r,p.s,[t.id]))continue;const landing=node.depth+1===budget;insert(p,node.first,node.cost+1+risk(g,p)*(landing?1.5:.12),node.depth+1);}
+          }
+          return best||options.slice().sort((a,b)=>(risk(g,a)+ (visited.has(key(a.r,a.s))?5:0))-(risk(g,b)+(visited.has(key(b.r,b.s))?5:0)))[0];
+        }
+        function targetScore(g,p,owner){const a=squareCoordinate(p.r,p.s);let score=0;for(const t of g.tokens.filter(t=>!t.out&&!t.settled)){const b=squareCoordinate(t.r,t.s),d=Math.abs(a.x-b.x)+Math.abs(a.z-b.z);if(!globalThis.FHPrototype.active&&t.r===0)continue;score+=(t.owner===owner?-2:1+g.plotScore(t.owner)/12)*Math.max(0,7-d)*(t.cargo?1.5:1);}return score;}
+        const choose=(items,score)=>items.slice().sort((a,b)=>score(b)-score(a))[0];
+        function playComputerCard(g,owner,types){for(const type of types){const i=g.players[owner].hand.findIndex((c,i)=>c.type===type&&g.canCard(owner,i));if(i>=0){g.useCard(owner,i);return true;}}return false;}
+        function computerAction(g,owner){const phase=g.phase,t=g.token, pending=g.tokens.find(t=>t.id===g.pending?.token);const moveTo=(opts,fn,animal=t)=>{const p=plan(g,animal,opts,1);return p?fn.call(g,p.r,p.s):false;};
+          switch(phase){
+          case 'roll': {const slot=g.habitatPlots.findIndex(v=>v===null);if(slot>=0&&g.player.food>0)return g.claimPlot(slot);g.aiVisited=new Set();g.aiActionUsed=false;return g.roll();}
+          case 'shared-action':
+            if(!g.sharedUsed){if(g.sharedRoll<=2&&playComputerCard(g,owner,['reroll']))return true;if(playComputerCard(g,owner,['sprint','step']))return true;if(g.tokens.some(v=>v.owner!==owner&&!v.out&&v.r>0)&&playComputerCard(g,owner,['block','flood']))return true;}
+            return g.sharedBegin();
+          case 'move': {
+            if(g.aiMoveToken!==t?.id||g.steps===0){g.aiMoveToken=t?.id;g.aiVisited=new Set();}
+            if(!g.shared&&!g.aiActionUsed){let types=g.remaining<=2&&g.steps===0?['reroll','sprint','step']:['sprint','step'];if(g.tokens.some(v=>v.owner!==owner&&!v.out&&v.r>0))types.push('block','flood');if(playComputerCard(g,owner,types)){g.aiActionUsed=true;return true;}}
+            if(playComputerCard(g,owner,['bridge']))return true;
+            const opts=g.legalMoves();if(!opts.length)return g.pass();
+            if(g.steps>0&&risk(g,t)===0&&opts.every(p=>risk(g,p)>=5))return g.stop();
+            const p=plan(g,t,opts,g.remaining);g.aiVisited.add(key(t.r,t.s));return g.move(p.r,p.s);
+          }
+          case 'turn-end': return g.endTurn();
+          case 'traffic': if(playComputerCard(g,owner,['street']))return true;return g.check();
+          case 'hunter': return g.check();
+          case 'stealth': if(playComputerCard(g,owner,['camouflage']))return true;return g.stealth();
+          case 'rescue': if(playComputerCard(g,owner,['odor','dead','camouflage','angel']))return true;return g.acceptHit();
+          case 'evade': return moveTo(g.evadeSpaces(),g.evade,pending);
+          case 'camouflage-evade': return moveTo(g.camouflageSpaces(),g.camouflageEvade,pending);
+          case 'predator-place': {const p=choose(g.placementSpaces(),p=>targetScore(g,p,owner));return p?g.placePredator(p.r,p.s):false;}
+          case 'predator-source': {const p=choose(g.predators,p=>-targetScore(g,p,owner));return p?g.relocatePredator(p.id):false;}
+          case 'odor-source': {const p=choose(g.odorSources(),p=>-targetScore(g,p,owner));return p?g.odorSelect(p.id):false;}
+          case 'flood-place': {const p=choose(g.floodTargets(),p=>targetScore(g,p,owner));return p?g.placeFlood(p.r,p.s):false;}
+          case 'bridge-cross': return moveTo(g.bridgeTargets(),g.crossBridge);
+          case 'contest-choice': return g.chooseParity(Math.random()<.5?'odd':'even');
+          case 'contest-roll': return g.rollContest();
+          case 'contest-review': if(playComputerCard(g,owner,['reengage','struggle']))return true;return g.confirmContest();
+          case 'contest-food': return g.chooseContestFood(true);
+          case 'push': {const p=choose(g.pushes(),p=>p.r>RESOURCE?100:risk(g,p));return p?g.push(p.r,p.s):false;}
+          case 'police': return g.rollPolice();
+          case 'predators': return g.rollPredator();
+          default:return false;
+          }
+        }
+        function scheduleComputer(){clearTimeout(computerTimer);computerTimer=null;const owner=decisionOwner(game), g=game;if(!isComputer(owner)||rolling||computerBusy||document.querySelector('dialog[open]'))return;
+          computerTimer=setTimeout(()=>{if(game!==g||decisionOwner(g)!==owner||document.querySelector('dialog[open]')||rolling)return;computerBusy=true;let ok=false;try{ok=computerAction(g,owner)!==false;}catch(e){console.error('Computer turn:',e);}finally{computerBusy=false;}if(ok)render();else{$('computer-status').textContent='Computer paused: no legal automatic action. Manual controls available.';computerPaused=true;}},230);
+        }
+        let computerPaused=false;
+        function updateComputerUI(){const owner=decisionOwner(game), bot=isComputer(owner);$('computer-status').textContent=bot?`Computer · Player ${owner+1} is thinking…`:'Human controls · your decision';$('computer-status').hidden=owner==null;computerPaused=false; scheduleComputer();}
+        // Prevent accidental control of an AI decision while preserving settings, camera, help and history.
+        document.addEventListener('click',e=>{if(computerPaused||!isComputer(decisionOwner(game)))return;const el=e.target.closest?.('#roll,#spawn,#stop,#pass,#accept,#steal-food,#leave-food,#phase-action,#response-cards,#rescue,#odd,#even,#family,#habitat-grid,#deck,.tile,.card-icon');if(el){e.preventDefault();e.stopImmediatePropagation();}},true);
+        document.addEventListener('close',()=>scheduleComputer(),true);
+        const openHumanHand=openHand;openHand=function(owner){if(isComputer(owner))return;return openHumanHand(owner);};
+        $('shared-rules').insertAdjacentHTML('beforeend','<h3>Computer opponents</h3><p>Player 2 is computer-controlled by default. Settings lets you change player controllers or add human players. Computer opponents use the same dice, movement, card and survival rules.</p>');
+
         render();
       })();
     </script>

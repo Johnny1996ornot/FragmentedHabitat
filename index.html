@@ -2836,6 +2836,7 @@
                 to cancel one required extra check.
               </p>
             </section>
+            <section class="rule-card"><h4>Foul Odor ×3</h4><p>Action: relocate a predator one adjacent legal green square. Protection: escape a predator encounter by relocating the attacker; keep fruit.</p></section>
             <section class="rule-card">
               <h4>
                 <span class="book-mark" aria-hidden="true"
@@ -3093,6 +3094,9 @@
       #prototype-grid .road-mark{stroke-linecap:round;stroke-linejoin:round}
       @media(max-width:750px){.prototype-layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.prototype-controls{max-height:210px;display:grid;grid-template-columns:1fr 1fr}.prototype-controls small{grid-column:1/-1}}
     </style>
+    <style>#shared-launch-wrap{position:fixed;left:12px;bottom:60px;z-index:29;display:flex;gap:5px;align-items:center}#shared-launch,#shared-help{background:#b6e2b7;color:#102c25;border:0;border-radius:9px;padding:10px;font-weight:800}#shared-help{border-radius:50%}#shared-dialog{width:min(760px,95vw)}#shared-dialog .rule-card{margin:8px 0} @media(max-width:800px){#shared-launch-wrap{bottom:47px}#shared-launch,#shared-help{padding:5px;font-size:9px}}</style>
+    <div id="shared-launch-wrap"><button id="shared-launch">Same Dispersal Capacity</button><button id="shared-help" aria-label="Same Dispersal Capacity rulebook">?</button></div>
+    <dialog id="shared-dialog"><div class="help-heading"><h2>Same Dispersal Capacity</h2><button class="btn" data-close="shared-dialog">Close ✕</button></div><p>Alternative mode · same board and deck, different turn structure.</p><div id="shared-rules"></div><div class="actions"><button class="btn primary" id="shared-start">Start new shared game</button><button class="btn" id="shared-classic">Return to Classic</button></div><p>Starting a mode creates a new game on the default board. The ? button opens these rules without changing the game.</p></dialog>
     <button id="prototype-launch" type="button">⚒ PROTOTYPE</button>
     <dialog id="prototype-dialog" aria-label="Prototype board builder">
       <div class="prototype-header"><div><strong>⚒ PROTOTYPE — Blank square board builder</strong><p>Paint on the light-green board, then deploy to replace the default layout.</p></div><button class="btn" id="prototype-close">Close ✕</button></div>
@@ -3231,6 +3235,7 @@
             icon: "🍃",
             text: "After a predator catches you, escape to an adjacent empty block and keep your carried food. You may instead play it before an extra Stealth Check caused by a nearby predator to cancel that check.",
           },
+          odor: {name: "Foul Odor", count: 3, icon: "💨", text: "Action: move a predator one legal adjacent green square. Protection: when caught, relocate the attacking predator one legal adjacent green square and survive with your fruit."},
           wildfire: {
             name: "Wildfire",
             count: 1,
@@ -4151,13 +4156,13 @@
             this.record(`${this.name(t)} was caught by a ${cause}.`);
             const types =
               cause === "predator"
-                ? ["dead"]
+                ? ["dead", "camouflage", "odor"]
                 : ["car", "hunter"].includes(cause)
                   ? ["angel"]
                   : [];
             if (
               !this.players[t.owner].hand.some(
-                (c) => c.availableRound <= this.round && types.includes(c.type),
+                (c) => c.availableRound <= this.round && types.includes(c.type) && this.canCard(t.owner, this.players[t.owner].hand.indexOf(c)),
               )
             )
               this.acceptHit();
@@ -4675,6 +4680,7 @@
           }
           placementSpaces() {
             if (this.phase !== "predator-place") return [];
+            if(this.placement?.kind === "odor") return this.odorTargets(this.predators.find(p=>p.id===this.placement.predId));
             return this.greenPlacements(
               this.placement?.target == null ? null : this.tokens.find((t) => t.id === this.placement?.target),
             );
@@ -5829,7 +5835,7 @@
                 ? game.evadeSpaces()
                 : game.phase === "camouflage-evade"
                   ? game.camouflageSpaces()
-                  : game.phase === "predator-place"
+                  : game.phase === "odor-source" ? game.odorSources() : game.phase === "predator-place"
                   ? game.placementSpaces()
                   : game.phase === "predator-target"
                     ? game.blockTargets()
@@ -6447,6 +6453,7 @@
                 act(() => game.camouflageEvade(r, s));
                 return;
               }
+              if (game.phase === "odor-source") { const pred = game.predatorAt(r,s); if(pred) act(() => game.odorSelect(pred.id)); return; }
               if (game.phase === "predator-place") {
                 act(() => game.placePredator(r, s));
                 return;
@@ -6604,6 +6611,7 @@
             finished: `${game.endReason || "Game over"}. ${game.winners?.map((id) => `PLAYER ${id + 1} — ${game.players[id].animal}`).join(" & ") || "No winner"} ${game.winners?.length > 1 ? "SHARE THE WIN" : game.winners?.length ? "WINS" : ""}!`,
           };
           $("turn-help").textContent = descriptions[game.phase];
+          if(game.shared) $("round").textContent = `ROUND ${game.round} · ROLLER P${game.sharedLeader+1} · ${game.phase === "shared-action" ? "ACTION" : "PLAYER "+(game.active+1)}`;
           $("status").textContent = game.log.at(-1);
           $("predator-results").hidden =
             !game.predatorRolls.length && game.policeRoll === null;
@@ -6677,7 +6685,7 @@
                   ? "Add animal · need 2 food"
                   : `Add ${p.animal} · 2 food (optional)`,
             () => game.spawn(),
-            game.phase === "roll",
+            game.phase === "roll" && !game.shared,
             game.canSpawn(),
           );
           setButton(
@@ -6685,7 +6693,7 @@
             "Stop here",
             () => game.stop(),
             game.phase === "move",
-            game.steps > 0,
+            game.steps > 0 || game.shared,
           );
           setButton(
             "pass",
@@ -6721,6 +6729,7 @@
             ["rescue", "traffic"].includes(game.phase),
           );
           const phaseLabels = {
+            "shared-action": "Begin movement for everyone",
             stealth: "Roll Stealth Die",
             "turn-end": "End turn",
             "contest-review": "Accept contest result",
@@ -6729,7 +6738,7 @@
             "phase-action",
             phaseLabels[game.phase] || "",
             () =>
-              game.phase === "stealth"
+              game.phase === "shared-action" ? game.sharedBegin() : game.phase === "stealth"
                 ? game.stealth()
                 : game.phase === "turn-end"
                   ? game.endTurn()
@@ -6763,7 +6772,9 @@
               "Choose an empty adjacent block to evade. Roads require a traffic check.",
             "camouflage-evade":
               "Choose an adjacent empty block. Keep your carried food; the predator stays in place.",
-            "turn-end": "Play Predator Block if you want, then end your turn.",
+            "turn-end": game.shared ? "Movement resolved. Continue to the next animal." : "Play Predator Block if you want, then end your turn.",
+            "shared-action": `Player ${game.sharedLeader+1}: play one Action card or begin movement. All animals receive ${game.sharedRoll} steps.`,
+            "odor-source": "Select a glowing predator to relocate one square.",
             "predator-target": "Choose any empty green block for the predator.",
             "predator-place":
               "Choose a glowing empty green block for the predator.",
@@ -6849,7 +6860,7 @@
           $("event-log").textContent = game.log.slice(-8).join("\n");
           if ($("hand-dialog").open) renderHand();
           if (rolling) $("roll").disabled = true;
-          $("board-mode").textContent =
+            $("board-mode").textContent = game.shared ? "Same Dispersal" :
             game.mode === "reverse" ? "Classic mode" : "Colonization";
           globalThis.qaGame = game;
         }
@@ -6933,9 +6944,9 @@
             const item = document.createElement("article");
             item.className = "held-card";
             const h = document.createElement("h3");
-            h.textContent = `${CARDS[c.type].icon} ${CARDS[c.type].name}`;
+            h.textContent = `${CARDS[c.type].icon} ${CARDS[c.type].name}${game.shared ? " · "+cardClass(c.type) : ""}`;
             const text = document.createElement("p");
-            text.textContent = CARDS[c.type].text;
+            text.textContent = game.shared && c.type === "reroll" ? "Replace the shared movement roll for everyone before movement begins." : CARDS[c.type].text;
             const ready = document.createElement("small");
             ready.textContent =
               c.availableRound > game.round
@@ -6959,12 +6970,14 @@
           if (!$("hand-dialog").open) $("hand-dialog").showModal();
         }
         $("deck").onclick = () => openHand(game.active);
-        $("help").onclick = () => {
+          $("help").onclick = () => {
+            if(game.shared){$("shared-dialog").showModal();return;}
           $("help-dialog").showModal();
           $("help-dialog").scrollTop = 0;
         };
         let requestedMode = null;
-        $("board-mode").onclick = () => {
+          $("board-mode").onclick = () => {
+            if(game.shared){$("shared-dialog").showModal();return;}
           requestedMode = game.mode === "reverse" ? "classic" : "reverse";
           $("reset-title").textContent = "Switch board mode?";
           $("mode-warning").hidden = false;
@@ -7021,6 +7034,7 @@
           .forEach((b) => (b.onclick = () => $(b.dataset.close).close()));
         $("apply-settings").onclick = () => {
           autoPredators = false;
+          const wasShared=game.shared;
           game = new Game({
             players: Number($("player-count").value),
             target: Number($("target").value),
@@ -7033,6 +7047,7 @@
           });
           defaultResources=game.resourceSpaces.slice();defaultRich=new Set(game.goldenSpaces);applyPrototypeResources();
           applyPrototypeHomes();
+          if(wasShared && game.mode==='classic' && !game.isOpening && !proto.active){game.shared=true;game.sharedLeader=game.active;}
           $("settings-dialog").close();
           render();
         };
@@ -7043,6 +7058,7 @@
           $("reset-dialog").showModal();
         };
         $("confirm-reset").onclick = () => {
+          if(game.shared){$("reset-dialog").close(); startShared(true);return;}
           autoPredators = false;
           game = new Game({
             players: game.players.length,
@@ -7543,6 +7559,59 @@
           pitch: viewPitch,
           roll: viewRoll,
         });
+        const actionTypes = new Set(['reroll','step','sprint','flood','block','wildfire','odor']);
+        const cardClass = t => t==='odor'||t==='bridge' ? 'Action / Protection' : actionTypes.has(t) ? 'Action' : 'Protection';
+        const GP=Game.prototype;
+        const original={roll:GP.roll,endTurn:GP.endTurn,finishRound:GP.finishRound,canCard:GP.canCard,useCard:GP.useCard,stop:GP.stop,readyToEnd:GP.readyToEnd};
+        GP.odorTargets=function(pred){if(!pred)return [];return this.neighbours(pred.r,pred.s).filter(p=>((globalThis.FHTile(p.r,p.s)?.type==='green')||(!globalThis.FHTile(p.r,p.s)&&PREDATOR_LANES.includes(p.r)))&&!this.occupied(p.r,p.s)&&!this.predatorAt(p.r,p.s));};
+        GP.odorSources=function(){return this.predators.filter(p=>this.odorTargets(p).length);};
+        GP.odorSelect=function(id){if(this.phase!=='odor-source'||!this.odorSources().some(p=>p.id===id))return false;this.placement.predId=id;this.phase='predator-place';return true;};
+        GP.canCard=function(owner,index){const c=this.players[owner]?.hand[index];if(!c||c.availableRound>this.round||this.players[owner].eliminated)return false;
+          if(c.type==='odor'){
+            if(this.phase==='rescue'&&this.pending?.cause==='predator'&&owner===this.cardOwner())return this.odorTargets(this.predators.find(p=>p.id===this.pending.predId)).length>0;
+            return owner===this.active&&this.odorSources().length>0&&(this.shared?this.phase==='shared-action'&&!this.sharedUsed:['roll','move','turn-end'].includes(this.phase));
+          }
+          if(this.shared&&actionTypes.has(c.type)){
+            if(this.phase!=='shared-action'||owner!==this.sharedLeader||this.sharedUsed)return false;
+            const phase=this.phase;this.phase='move';try{return original.canCard.call(this,owner,index);}finally{this.phase=phase;}
+          }
+          return original.canCard.call(this,owner,index);
+        };
+        GP.useCard=function(owner,index){if(!this.canCard(owner,index))return false;const type=this.players[owner].hand[index].type;
+          if(type==='odor'){
+            this.players[owner].hand.splice(index,1);this.discard.push(type);this.record(this.players[owner].animal+' used Foul Odor.');
+            if(this.phase==='rescue'){const p=this.pending;this.pending=null;this.placement={kind:'odor',predId:p.predId,done:p.done};this.phase='predator-place';}
+            else {const resume=this.phase;if(this.shared)this.sharedUsed=true;this.placement={kind:'odor',done:()=>{this.phase=resume;}};this.phase='odor-source';}return true;
+          }
+          if(this.shared&&this.phase==='shared-action'){
+            // Existing card engine checks eligibility again; allow its normal move phase temporarily.
+            this.phase='move';this.sharedBypass=true;
+            const result=original.useCard.call(this,owner,index);this.sharedBypass=false;
+            if(result===false){this.phase='shared-action';return false;}
+            this.sharedUsed=true;
+            if(type==='reroll')this.sharedRoll=this.remaining;
+            if(type==='step'||type==='sprint')this.sharedBonus=this.remaining-this.sharedRoll;
+            if(this.phase==='move')this.phase='shared-action';
+            else if(this.cardResume==='move')this.cardResume='shared-action';
+            return result;
+          }
+          return original.useCard.call(this,owner,index);
+        };
+        const sharedCan=GP.canCard;GP.canCard=function(owner,index){return this.sharedBypass?original.canCard.call(this,owner,index):sharedCan.call(this,owner,index);};
+        GP.roll=function(){if(!this.shared)return original.roll.call(this);if(this.phase!=='roll')return false;
+          this.sharedLeader=this.active;this.sharedRoll=this.lastRoll=this.dice();this.remaining=this.sharedRoll;this.steps=0;this.sharedBonus=0;this.sharedUsed=false;this.phase='shared-action';this.record(`Player ${this.active+1} rolled ${this.sharedRoll} for every animal. Play an Action card or begin movement.`);return true;};
+        GP.sharedBegin=function(){if(this.phase!=='shared-action')return false;const order=this.turnOrder;const i=order.indexOf(this.sharedLeader);this.sharedQueue=order.slice(i).concat(order.slice(0,i)).flatMap(owner=>this.animals(owner).map(t=>t.id));this.sharedNextMover();return true;};
+        GP.sharedNextMover=function(){if(this.checkEnd())return;let t;while(this.sharedQueue.length){const id=this.sharedQueue.shift();t=this.tokens.find(x=>x.id===id&&!x.out&&!x.settled);if(t)break;}
+          if(t){this.active=t.owner;this.selected=t.id;this.remaining=this.sharedRoll+(t.owner===this.sharedLeader?this.sharedBonus:0);this.steps=0;this.phase='move';this.record(`${this.name(t)} receives ${this.remaining} movement points.`);return;}
+          this.active=this.sharedLeader;this.sharedQueue=null;original.endTurn.call(this);if(this.phase==='roll')this.sharedLeader=this.active;
+        };
+        GP.endTurn=function(){if(this.shared&&this.sharedQueue){this.pending=null;this.contest=null;this.sharedNextMover();return;}return original.endTurn.call(this);};
+        GP.finishRound=function(){const r=original.finishRound.call(this);if(this.shared&&this.phase==='roll'){this.sharedLeader=this.active;this.sharedRoll=null;}return r;};
+        GP.stop=function(){if(this.shared&&this.phase==='move'&&this.steps===0){this.readyToEnd();return true;}return original.stop.call(this);};
+        function startShared(shared){autoPredators=false;proto.active=false;preservedDefaultGame=null;game=new Game({players:game.players.length,target:game.target,mode:'classic',capacity:game.capacity});game.shared=shared;game.sharedLeader=game.active;defaultResources=game.resourceSpaces.slice();defaultRich=new Set(game.goldenSpaces);applyPrototypeResources();if($('shared-dialog').open)$('shared-dialog').close();render();}
+        $('shared-launch').onclick=$('shared-help').onclick=()=>$('shared-dialog').showModal();
+        $('shared-start').onclick=()=>startShared(true);$('shared-classic').onclick=()=>startShared(false);
+        $('shared-rules').innerHTML=`<h3>How a round works</h3><p>Player 1 rolls once, then may play one Action card or skip. All animals move individually in cyclic player order, using that roll. Player 2 then rolls once and may play an Action card; all animals move again. Repeat until every surviving player has led a roll. Only then does the round end and flood durations advance. Officers retain their original end-of-round patrol. Stop early or stay in place if desired. Quick Sprint and Extra Block benefit the roller only; Reroll replaces the shared result for everyone.</p><p>Protection cards are played by the affected owner when their existing trigger occurs, including outside their own lead turn. Flood blocks entry; it does not directly trigger a rescue card. Wildlife Bridge is available during movement. The shared mode keeps one champion per player; recruitment is disabled. The Classic food, habitat, traffic, predator and contest rules still apply. Claim habitat before your lead roll. Draw one replacement at the start of your lead turn if below four cards.</p><h3>Cards · 68 total</h3>${['Action','Protection','Action / Protection'].map(group=>`<h4>${group}</h4>${Object.entries(CARDS).filter(([k])=>cardClass(k)===group).map(([k,c])=>`<div class="rule-card"><strong>${c.icon} ${c.name} ×${c.count}</strong><p>${k==='reroll'?'Replace the shared roll before anyone moves.':k==='block'?'Place a predator on an empty green square before movement.':c.text}</p></div>`).join('')}`).join('')}`;
         render();
       })();
     </script>

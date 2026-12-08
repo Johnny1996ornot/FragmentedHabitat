@@ -1985,7 +1985,8 @@
       .habitat-plot.empty { background:#9fc88a !important; border:2px solid #315b3d; border-style:solid; color:#24452f; font-weight:800; }
       .habitat-plot .owner { font-size:9px; font-weight:800; }
       .muted { color:var(--muted); font-size:12px; line-height:1.45; }
-    </style>
+    .computer-player strong { color: #9ddfba; } .computer-player { border: 1px solid #527f70; }
+</style>
   </head>
   <body>
     <main class="app">
@@ -2008,7 +2009,7 @@
         </div>
 
         <footer>
-          VERSION 33 · LOCAL MULTIPLAYER<br /><button class="btn" id="history">
+          VERSION 36 · HUMAN VS COMPUTER<br /><button class="btn" id="history">
             Recent events
           </button>
         </footer>
@@ -2102,6 +2103,11 @@
           <p id="goal" class="goal"></p>
           <p id="turn-help" class="turn-help"></p>
           <p id="computer-status" style="color:var(--mint);font-size:12px;margin-top:6px"></p><div class="control-actions">
+            <button class="btn" id="landslide-rotate" hidden>Rotate landslide</button>
+            <button class="btn" id="flight-bonus" hidden>Flight · +3 movement</button>
+            <button class="btn" id="flight-reserve" hidden>Flight · cross hazard</button>
+            <button class="btn" id="flight-jump" hidden>Fly across hazard</button>
+            <button class="btn" id="flight-back" hidden>Back to movement</button>
             <button id="phase-action" class="btn primary" hidden></button
             ><button id="response-cards" class="btn" hidden>
               View response cards</button
@@ -2706,7 +2712,7 @@
           </div>
         </section>
         <section id="book-cards">
-          <h3>Cards · 65 in the deck</h3>
+          <h3>Cards · 80 in the deck</h3>
           <p>
             Start with <strong>four cards</strong>. Draw at most
             <strong>one replacement at the start of each turn</strong>, only
@@ -2727,18 +2733,6 @@
                       d="M16 3 20 12 30 16 20 20 16 30 12 20 3 16 12 12Z"
                       fill="#9ddfba"
                     /></svg></span
-                >Reroll ×10
-              </h4>
-              <p>Replace your movement roll before your first step.</p>
-            </section>
-            <section class="rule-card">
-              <h4>
-                <span class="book-mark" aria-hidden="true"
-                  ><svg viewBox="0 0 32 32">
-                    <path
-                      d="M16 3 20 12 30 16 20 20 16 30 12 20 3 16 12 12Z"
-                      fill="#9ddfba"
-                    /></svg></span
                 >Extra Block ×10
               </h4>
               <p>Add one step to your current movement.</p>
@@ -2751,7 +2745,7 @@
                       d="M16 3 20 12 30 16 20 20 16 30 12 20 3 16 12 12Z"
                       fill="#9ddfba"
                     /></svg></span
-                >Flood ×7
+                >Flood ×5
               </h4>
               <p>
                 During your turn, choose the center of a complete 3 × 3 area containing no living animal. Blue flooded squares block all movement and resource access until the start of round R+2. Starting habitats are protected so revival always remains possible; on the default board the central habitat is one logical tile.
@@ -2836,7 +2830,14 @@
                 to cancel one required extra check.
               </p>
             </section>
-            <section class="rule-card"><h4>Foul Odor ×3</h4><p>Action: relocate a predator one adjacent legal green square. Protection: escape a predator encounter by relocating the attacker; keep fruit.</p></section>
+            <section class="rule-card"><h4>Fight or Flight ×4</h4><p>Protection: after a failed Stealth Check, escape by retreating three legal blocks (or as far back as possible if blocked). Return all carried food to its original resource patch. End this movement.</p></section>
+<section class="rule-card"><h4>Territorial Display ×4</h4><p>Action: prevent other animals from initiating a contest against yours until the start of your next lead turn. You cannot initiate contests while protected.</p></section>
+<section class="rule-card"><h4>Landslide ×5</h4><p>Action: block a horizontal or vertical 1 × 3 strip for two rounds. The strip cannot contain an animal or home habitat.</p></section>
+<section class="rule-card"><h4>Burrowing ×4</h4><p>Protection: before a Stealth Check in a predator danger zone, reduce the required checks to one. The remaining check can still fail.</p></section>
+<section class="rule-card"><h4>Fertilizer ×2</h4><p>Action: permanently turn one empty non-road green/ground square into a refuge from normal Stealth Checks. Direct predators, floods and other hazards still apply.</p></section>
+<section class="rule-card"><h4>Flight ×2</h4><p>Action: gain 3 movement points OR reserve one free flight across a continuous flood or landslide to a dry square. Protection: when moving and adjacent to a hazard, fly across it once. Flight cannot land in a hazard.</p></section>
+<section class="rule-card"><h4>Swim ×3</h4><p>Protection: during your current movement, enter, cross or end on flooded squares using normal movement points. Does not cross landslides or allow harvesting submerged resources.</p></section>
+<section class="rule-card"><h4>Foul Odor ×3</h4><p>Action: relocate a predator one adjacent legal green square. Protection: escape a predator encounter by relocating the attacker; keep fruit.</p></section>
             <section class="rule-card">
               <h4>
                 <span class="book-mark" aria-hidden="true"
@@ -3173,19 +3174,13 @@
           "Koala",
         ];
         const CARDS = {
-          reroll: {
-            name: "Reroll",
-            count: 10,
-            icon: "↻",
-            text: "Replace your movement roll before taking your first step.",
-          },
           step: {
             name: "Extra Block",
             count: 10,
             icon: "+1",
             text: "Add one step to your current movement.",
           },
-          flood: {name: "Flood", count: 7, icon: "🌊", text: "Choose an animal-free 3 × 3 zone. Blocks all entry for two rounds; can cover resources."},
+          flood: {name: "Flood", count: 5, icon: "🌊", text: "Choose an animal-free 3 × 3 zone. Blocks all entry for two rounds; can cover resources."},
           bridge: {name: "Wildlife Bridge", count: 2, icon: "🌉", text: "Cross one adjacent road immediately, without movement cost or road traffic checks. Choose a safe opposite bank."},
           street: {
             name: "Safe Streets",
@@ -3236,6 +3231,13 @@
             text: "After a predator catches you, escape to an adjacent empty block and keep your carried food. You may instead play it before an extra Stealth Check caused by a nearby predator to cancel that check.",
           },
           odor: {name: "Foul Odor", count: 3, icon: "💨", text: "Action: move a predator one legal adjacent green square. Protection: when caught, relocate the attacking predator one legal adjacent green square and survive with your fruit."},
+          fight: {"name": "Fight or Flight", "count": 4, "icon": "↩", "text": "Protection: after a failed Stealth Check, escape by retreating three legal blocks (or as far back as possible if blocked). Return all carried food to its original resource patch. End this movement."},
+          display: {"name": "Territorial Display", "count": 4, "icon": "🛡", "text": "Action: prevent other animals from initiating a contest against yours until the start of your next lead turn. You cannot initiate contests while protected."},
+          landslide: {"name": "Landslide", "count": 5, "icon": "⛰", "text": "Action: block a horizontal or vertical 1 × 3 strip for two rounds. The strip cannot contain an animal or home habitat."},
+          burrow: {"name": "Burrowing", "count": 4, "icon": "🕳", "text": "Protection: before a Stealth Check in a predator danger zone, reduce the required checks to one. The remaining check can still fail."},
+          fertilizer: {"name": "Fertilizer", "count": 2, "icon": "🌱", "text": "Action: permanently turn one empty non-road green/ground square into a refuge from normal Stealth Checks. Direct predators, floods and other hazards still apply."},
+          flight: {"name": "Flight", "count": 2, "icon": "🪽", "text": "Action: gain 3 movement points OR reserve one free flight across a continuous flood or landslide to a dry square. Protection: when moving and adjacent to a hazard, fly across it once. Flight cannot land in a hazard."},
+          swim: {"name": "Swim", "count": 3, "icon": "🏊", "text": "Protection: during your current movement, enter, cross or end on flooded squares using normal movement points. Does not cross landslides or allow harvesting submerged resources."},
           wildfire: {
             name: "Wildfire",
             count: 1,
@@ -3425,6 +3427,7 @@
             );
             this.discard = [];
             this.floods = [];
+            this.fertilized = new Set(); this.displayOwners = new Set(); this.retreatHistory = new Map();
             for (let i = this.deck.length - 1; i > 0; i--) {
               const j = Math.floor(rng() * (i + 1));
               [this.deck[i], this.deck[j]] = [this.deck[j], this.deck[i]];
@@ -3576,6 +3579,7 @@
             if(!globalThis.FHPrototype.active && r===0)return [];
             const a=squareCoordinate(r,s),cells=[];
             for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
+              if(this.hazardKind==='landslide' && (this.landslideVertical ? dx!==0 : dz!==0))continue;
               const p=squarePosition(a.x+dx,a.z+dz);
               if(p.r>RESOURCE || (!globalThis.FHPrototype.active && p.r===0))return [];
               if(this.tokens.some(t=>!t.out && key(t.r,t.s)===key(p.r,p.s)) || this.floodAt(p.r,p.s) || (globalThis.FHPrototype.active && this.isHome(p.r,p.s)))return [];
@@ -3586,7 +3590,7 @@
           floodTargets(){
             const out=[];
             for(let z=-RESOURCE-SQUARE_HOME+1;z<RESOURCE+SQUARE_HOME;z++)for(let x=-RESOURCE-SQUARE_HOME+1;x<RESOURCE+SQUARE_HOME;x++){
-              const p=squarePosition(x,z);if(this.floodCells(p.r,p.s).length===9)out.push(p);
+              const p=squarePosition(x,z);if(this.floodCells(p.r,p.s).length===(this.hazardKind==='landslide'?3:9))out.push(p);
             }return out;
           }
           roadAt(r,s){return globalThis.FHPrototype.active?globalThis.FHTile(r,s)?.type==='road':ROAD.has(r);}
@@ -3606,9 +3610,9 @@
           }
           placeFlood(r,s){
             if(this.phase!=='flood-place')return false;
-            const cells=this.floodCells(r,s);if(cells.length!==9)return false;
-            this.floods.push({cells,until:this.round+2});this.phase=this.cardResume;this.cardResume=null;
-            this.record(`Flood blocks nine squares until round ${this.round+2}.`);return true;
+            const kind=this.hazardKind||'flood', cells=this.floodCells(r,s);if(cells.length!==(kind==='landslide'?3:9))return false;
+            this.floods.push({kind,cells,until:this.round+2});this.hazardKind=null;this.phase=this.cardResume;this.cardResume=null;
+            this.record(`${kind==='landslide'?'Landslide blocks three':'Flood blocks nine'} squares until round ${this.round+2}.`);return true;
           }
           crossBridge(r,s){
             if(this.phase!=='bridge-cross'||!this.bridgeTargets().some(p=>key(p.r,p.s)===key(r,s)))return false;
@@ -4102,7 +4106,7 @@
               );
               return;
             }
-            if (((globalThis.FHTile(t.r,t.s)?.type === "green") || (!globalThis.FHTile(t.r,t.s) && PREDATOR_LANES.includes(t.r))) && !skipStealth) {
+            if (((globalThis.FHTile(t.r,t.s)?.type === "green") || (!globalThis.FHTile(t.r,t.s) && PREDATOR_LANES.includes(t.r))) && !skipStealth && !this.fertilized?.has(key(t.r,t.s))) {
               const nearPredator = this.predators.some((pred) => {
                 if (this.boardShape === "square") {
                   const a = squareCoordinate(t.r, t.s), b = squareCoordinate(pred.r, pred.s);
@@ -4111,7 +4115,7 @@
                 return this.neighbours(t.r, t.s, t.owner).some((q) => q.r === pred.r && q.s === pred.s);
               });
               this.phase = "stealth";
-              this.pending = { token: t.id, done, proximityRerolls: nearPredator ? 2 : 0 };
+              this.pending = { token: t.id, done, proximityRerolls: nearPredator ? 2 : 0, checksMade:0 };
               this.record(
                 `${this.name(t)} stopped on green. Roll Stealth: 1 predator, 2–3 safe, 4–6 evade.`,
               );
@@ -4150,13 +4154,13 @@
               );
             return true;
           }
-          hit(t, cause, done, predId = null) {
+          hit(t, cause, done, predId = null, stealthFailed = false) {
             this.phase = "rescue";
-            this.pending = { token: t.id, cause, done, predId };
+            this.pending = { token: t.id, cause, done, predId, stealthFailed };
             this.record(`${this.name(t)} was caught by a ${cause}.`);
             const types =
               cause === "predator"
-                ? ["dead", "camouflage", "odor"]
+                ? ["dead", "camouflage", "odor", "fight"]
                 : ["car", "hunter"].includes(cause)
                   ? ["angel"]
                   : [];
@@ -4488,8 +4492,6 @@
               );
             if (type === "sprint")
               return owner === this.active && this.phase === "move";
-            if (type === "reroll")
-              return this.phase === "move" && this.steps === 0;
             if (type === "step") return this.phase === "move";
             if(type==='flood')return owner===this.active && ['roll','move','turn-end'].includes(this.phase)&&this.floodTargets().length>0;
             if(type==='bridge')return owner===this.active && ['move'].includes(this.phase)&&this.bridgeTargets().length>0;
@@ -4516,9 +4518,7 @@
             this.record(
               `${this.players[owner].animal} used ${CARDS[c.type].name}.`,
             );
-            if (c.type === "reroll")
-              this.remaining = this.lastRoll = this.dice();
-            else if (c.type === "step" || c.type === "sprint")
+            if (c.type === "step" || c.type === "sprint")
               this.remaining += c.type === "step" ? 1 : 2;
             else if(c.type==='flood'||c.type==='bridge'){this.cardResume=this.phase;this.phase=c.type==='flood'?'flood-place':'bridge-cross';}
             else if (c.type === "block") {
@@ -4755,17 +4755,18 @@
                 t,
                 "predator",
                 p.done,
-                this.predatorAt(neighbours[0].r, neighbours[0].s)?.id,
+                this.predatorAt(neighbours[0].r, neighbours[0].s)?.id, true,
               );
               return true;
             }
             const n = this.dice();
+            p.checksMade=(p.checksMade||0)+1;
             this.lastStealth = n === 1 ? "predator" : n <= 3 ? "safe" : "evade";
             this.record(`Stealth: ${this.lastStealth.toUpperCase()}.`);
             if (n === 1) {
               this.addPredator(t.r, t.s, () => {
                 const pred = this.predatorAt(t.r, t.s);
-                this.hit(t, "predator", p.done, pred.id);
+                this.hit(t, "predator", p.done, pred.id, true);
               });
             } else if (n <= 3) {
               if (p.proximityRerolls > 0) {
@@ -5831,7 +5832,7 @@
             innerWidth <= 800 ? "100 0 900 850" : "0 0 1100 850",
           );
           const possible =
-              game.phase === 'flood-place' ? game.floodTargets() : game.phase === 'bridge-cross' ? game.bridgeTargets() : game.phase === "evade"
+              game.phase === 'fertilizer-place' ? game.fertilizerTargets() : game.phase === 'fight-retreat' ? game.retreatTargets() : game.phase === 'flight-cross' ? game.flightTargets() : game.phase === 'flood-place' ? game.floodTargets() : game.phase === 'bridge-cross' ? game.bridgeTargets() : game.phase === "evade"
                 ? game.evadeSpaces()
                 : game.phase === "camouflage-evade"
                   ? game.camouflageSpaces()
@@ -5949,7 +5950,8 @@
             const q = project(p);
             const override=globalThis.FHTile(r,s);
             const flood=game.floodAt(r,s);
-            if(flood){g.append(svg('polygon',{points:polygon(points),fill:'#219ed8','fill-opacity':'.82',stroke:'#9cecff','stroke-width':2*zoom,class:'flood-water'}));}
+            if(game.fertilized?.has(key(r,s))){g.append(svg('polygon',{points:polygon(points),fill:'#357c3d','fill-opacity':'.85',stroke:'#c8f394','stroke-width':2.5*zoom}));g.append(svg('text',{x:q.x,y:q.y,'font-size':Math.max(8,12*zoom),'text-anchor':'middle','dominant-baseline':'middle',fill:'#e4ffb5'},'🌱'));}
+            if(flood){const rock=flood.kind==='landslide';g.append(svg('polygon',{points:polygon(points),fill:rock?'#986344':'#219ed8','fill-opacity':'.82',stroke:rock?'#e6b28a':'#9cecff','stroke-width':2*zoom,class:rock?'landslide-rock':'flood-water'}));}
             if (globalThis.FHPrototype.active) {
               const kind=override?.type||'ground';
               // Prototype center uses 121 ordinary interactive one-square cells.
@@ -6428,6 +6430,9 @@
             });
             const choose = () => {
               if (suppressClick || moveMode) return;
+              if(game.phase==='fertilizer-place'){act(()=>game.placeFertilizer(r,s));return;}
+              if(game.phase==='fight-retreat'){act(()=>game.retreat(r,s));return;}
+              if(game.phase==='flight-cross'){act(()=>game.flyAcross(r,s));return;}
               if(game.phase==='flood-place'){act(()=>game.placeFlood(r,s));return;}
               if(game.phase==='bridge-cross'){act(()=>game.crossBridge(r,s));return;}
               if (
@@ -6603,7 +6608,11 @@
             push: "Winner: choose where to push the loser.",
             draw: `Player ${game.pendingDraw?.owner + 1}: click the deck to draw your card.`,
             rescue: `${response.animal}: use a rescue card or accept the hit.`,
-            'flood-place':'Choose a glowing center square for an empty 3 × 3 flood zone.',
+            'flood-place':game.hazardKind==='landslide'?'Choose a glowing center for a 1 × 3 landslide; rotate to change direction.':'Choose a glowing center square for an empty 3 × 3 flood zone.',
+            'fertilizer-place':'Choose an empty green or ground square for a permanent safe patch.',
+            'fight-retreat':'Choose a highlighted retreat destination; carried food returns to its source.',
+            'flight-choice':'Choose +3 movement or reserve one hazard crossing.',
+            'flight-cross':'Choose a dry landing square beyond the adjacent hazard.',
             'bridge-cross':'Choose the glowing opposite bank to cross safely.',
             "card-target": "Choose an enemy animal to move.",
             "card-destination":
@@ -6809,10 +6818,10 @@
             row.append(face(p.animal.toLowerCase()));
             const name = document.createElement("div");
             const bold = document.createElement("strong");
-            bold.textContent = `Player ${p.id + 1} · ${p.animal}${isComputer(p.id) ? " · CPU" : ""}`;
+            bold.textContent = `P${p.id + 1} · ${isComputer(p.id) ? "COMPUTER" : "HUMAN"} · ${p.animal}`;
             if(isComputer(p.id)) row.classList.add("computer-player");
             const small = document.createElement("small");
-            small.textContent = `${game.plotScore(p.id)} habitat plots · ${game.animals(p.id).length + game.settlers(p.id).length} surviving animals`;
+            small.textContent = `${isComputer(p.id) ? "CPU · " : ""}${game.plotScore(p.id)} habitat plots · ${game.animals(p.id).length + game.settlers(p.id).length} surviving animals`;
             name.append(bold, small);
             row.append(name);
             const card = document.createElement("button");
@@ -6852,6 +6861,11 @@
             });
             $("habitat-help").textContent = `Your food: ${game.player.food} · Your plots: ${game.plotScore(game.active)} · Select an empty plot to exchange 1 food for 1 habitat marker.`;
           }
+          setButton('landslide-rotate',`Rotate landslide · ${game.landslideVertical?'vertical':'horizontal'}`,()=>{game.landslideVertical=!game.landslideVertical;return true;},game.phase==='flood-place'&&game.hazardKind==='landslide');
+          setButton('flight-bonus','Flight · +3 movement',()=>game.flightChoice(false),game.phase==='flight-choice');
+          setButton('flight-reserve','Flight · cross hazard',()=>game.flightChoice(true),game.phase==='flight-choice');
+          setButton('flight-jump','Fly across hazard',()=>{game.phase='flight-cross';return true;},game.phase==='move'&&game.flightReady===game.selected&&game.flightTargets().length>0);
+          setButton('flight-back','Back to movement',()=>{game.phase='move';return true;},game.phase==='flight-cross');
           $("deck").disabled = false;
           $("deck").setAttribute("aria-label", "View current player cards");
           $("deck-caption").textContent =
@@ -6949,7 +6963,7 @@
             const h = document.createElement("h3");
             h.textContent = `${CARDS[c.type].icon} ${CARDS[c.type].name}${game.shared ? " · "+cardClass(c.type) : ""}`;
             const text = document.createElement("p");
-            text.textContent = game.shared && c.type === "reroll" ? "Replace the shared movement roll for everyone before movement begins." : CARDS[c.type].text;
+            text.textContent = CARDS[c.type].text;
             const ready = document.createElement("small");
             ready.textContent =
               c.availableRound > game.round
@@ -7562,8 +7576,8 @@
           pitch: viewPitch,
           roll: viewRoll,
         });
-        const actionTypes = new Set(['reroll','step','sprint','flood','block','wildfire','odor']);
-        const cardClass = t => t==='odor'||t==='bridge' ? 'Action / Protection' : actionTypes.has(t) ? 'Action' : 'Protection';
+        const actionTypes = new Set(['step','sprint','flood','block','wildfire','odor','display','landslide','fertilizer']);
+        const cardClass = t => t==='odor'||t==='bridge'||t==='flight' ? 'Action / Protection' : actionTypes.has(t) ? 'Action' : 'Protection';
         const GP=Game.prototype;
         const original={roll:GP.roll,endTurn:GP.endTurn,finishRound:GP.finishRound,canCard:GP.canCard,useCard:GP.useCard,stop:GP.stop,readyToEnd:GP.readyToEnd};
         GP.odorTargets=function(pred){if(!pred)return [];return this.neighbours(pred.r,pred.s).filter(p=>((globalThis.FHTile(p.r,p.s)?.type==='green')||(!globalThis.FHTile(p.r,p.s)&&PREDATOR_LANES.includes(p.r)))&&!this.occupied(p.r,p.s)&&!this.predatorAt(p.r,p.s));};
@@ -7592,7 +7606,7 @@
             const result=original.useCard.call(this,owner,index);this.sharedBypass=false;
             if(result===false){this.phase='shared-action';return false;}
             this.sharedUsed=true;
-            if(type==='reroll')this.sharedRoll=this.remaining;
+            
             if(type==='step'||type==='sprint')this.sharedBonus=this.remaining-this.sharedRoll;
             if(this.phase==='move')this.phase='shared-action';
             else if(this.cardResume==='move')this.cardResume='shared-action';
@@ -7614,7 +7628,7 @@
         function startShared(shared){autoPredators=false;proto.active=false;preservedDefaultGame=null;game=new Game({players:game.players.length,target:game.target,mode:'classic',capacity:game.capacity});game.shared=shared;game.sharedLeader=game.active;defaultResources=game.resourceSpaces.slice();defaultRich=new Set(game.goldenSpaces);applyPrototypeResources();if($('shared-dialog').open)$('shared-dialog').close();render();}
         $('shared-launch').onclick=$('shared-help').onclick=()=>$('shared-dialog').showModal();
         $('shared-start').onclick=()=>startShared(true);$('shared-classic').onclick=()=>startShared(false);
-        $('shared-rules').innerHTML=`<h3>How a round works</h3><p>Player 1 rolls once, then may play one Action card or skip. All animals move individually in cyclic player order, using that roll. Player 2 then rolls once and may play an Action card; all animals move again. Repeat until every surviving player has led a roll. Only then does the round end and flood durations advance. Officers retain their original end-of-round patrol. Stop early or stay in place if desired. Quick Sprint and Extra Block benefit the roller only; Reroll replaces the shared result for everyone.</p><p>Protection cards are played by the affected owner when their existing trigger occurs, including outside their own lead turn. Flood blocks entry; it does not directly trigger a rescue card. Wildlife Bridge is available during movement. The shared mode keeps one champion per player; recruitment is disabled. The Classic food, habitat, traffic, predator and contest rules still apply. Claim habitat before your lead roll. Draw one replacement at the start of your lead turn if below four cards.</p><h3>Cards · 68 total</h3>${['Action','Protection','Action / Protection'].map(group=>`<h4>${group}</h4>${Object.entries(CARDS).filter(([k])=>cardClass(k)===group).map(([k,c])=>`<div class="rule-card"><strong>${c.icon} ${c.name} ×${c.count}</strong><p>${k==='reroll'?'Replace the shared roll before anyone moves.':k==='block'?'Place a predator on an empty green square before movement.':c.text}</p></div>`).join('')}`).join('')}`;
+        $('shared-rules').innerHTML=`<h3>How a round works</h3><p>Player 1 rolls once, then may play one Action card or skip. All animals move individually in cyclic player order, using that roll. Player 2 then rolls once and may play an Action card; all animals move again. Repeat until every surviving player has led a roll. Only then does the round end and flood durations advance. Officers retain their original end-of-round patrol. Stop early or stay in place if desired. Quick Sprint and Extra Block benefit the roller only.</p><p>Protection cards are played by the affected owner when their existing trigger occurs, including outside their own lead turn. Flood and Landslide block entry; Swim and Flight provide conditional ways to cross. Protection cards remain usable during another player’s lead turn when their trigger applies. Wildlife Bridge is available during movement. The shared mode keeps one champion per player; recruitment is disabled. The Classic food, habitat, traffic, predator and contest rules still apply. Claim habitat before your lead roll. Draw one replacement at the start of your lead turn if below four cards.</p><h3>Cards · 80 total</h3>${['Action','Protection','Action / Protection'].map(group=>`<h4>${group}</h4>${Object.entries(CARDS).filter(([k])=>cardClass(k)===group).map(([k,c])=>`<div class="rule-card"><strong>${c.icon} ${c.name} ×${c.count}</strong><p>${k==='block'?'Place a predator on an empty green square before movement.':c.text}</p></div>`).join('')}`).join('')}`;
         // Local, rule-based computer opponent. No network or hidden information.
         const computerConfig = [false,true,false,false,false,false,false,false];
         let computerTimer = null, computerBusy = false;
@@ -7637,7 +7651,7 @@
         function decisionOwner(g){
           if(['finished','extinction','opener-complete'].includes(g.phase))return null;
           if(g.phase==='police'||g.phase==='predators')return g.active;
-          if(['rescue','traffic','hunter','stealth','evade','camouflage-evade'].includes(g.phase))return g.cardOwner();
+          if(['rescue','traffic','hunter','stealth','evade','camouflage-evade','fight-retreat'].includes(g.phase))return g.cardOwner();
           if(g.phase==='contest-review')return g.tokens.find(t=>t.id===g.contest?.loser)?.owner;
           if(['contest-food','push'].includes(g.phase))return g.tokens.find(t=>t.id===g.contest?.winner)?.owner;
           if(['predator-place','predator-source'].includes(g.phase)&&g.placement?.aiOwner!=null)return g.placement.aiOwner;
@@ -7666,12 +7680,15 @@
           switch(phase){
           case 'roll': {const slot=g.habitatPlots.findIndex(v=>v===null);if(slot>=0&&g.player.food>0)return g.claimPlot(slot);g.aiVisited=new Set();g.aiActionUsed=false;return g.roll();}
           case 'shared-action':
-            if(!g.sharedUsed){if(g.sharedRoll<=2&&playComputerCard(g,owner,['reroll']))return true;if(playComputerCard(g,owner,['sprint','step']))return true;if(g.tokens.some(v=>v.owner!==owner&&!v.out&&v.r>0)&&playComputerCard(g,owner,['block','flood']))return true;}
+            if(!g.sharedUsed){if(playComputerCard(g,owner,['sprint','step','flight']))return true;if(g.tokens.some(v=>v.owner!==owner&&!v.out&&v.r>0)&&playComputerCard(g,owner,['block','landslide','flood','fertilizer','display']))return true;}
             return g.sharedBegin();
           case 'move': {
             if(g.aiMoveToken!==t?.id||g.steps===0){g.aiMoveToken=t?.id;g.aiVisited=new Set();}
-            if(!g.shared&&!g.aiActionUsed){let types=g.remaining<=2&&g.steps===0?['reroll','sprint','step']:['sprint','step'];if(g.tokens.some(v=>v.owner!==owner&&!v.out&&v.r>0))types.push('block','flood');if(playComputerCard(g,owner,types)){g.aiActionUsed=true;return true;}}
+            if(!g.shared&&!g.aiActionUsed){let types=g.remaining<=2&&g.steps===0?['sprint','step','flight']:['sprint','step','flight'];if(g.tokens.some(v=>v.owner!==owner&&!v.out&&v.r>0))types.push('block','landslide','flood','fertilizer','display');if(playComputerCard(g,owner,types)){g.aiActionUsed=true;return true;}}
+            if(g.flightReady===g.selected&&g.flightTargets().length){g.phase='flight-cross';return true;}
             if(playComputerCard(g,owner,['bridge']))return true;
+            if(g.rawNeighbours(t.r,t.s,t.owner).some(p=>{const h=g.floodAt(p.r,p.s);return h&&h.kind!=='landslide';})&&playComputerCard(g,owner,['swim']))return true;
+            if(g.flightTargets().length&&playComputerCard(g,owner,['flight']))return true;
             const opts=g.legalMoves();if(!opts.length)return g.pass();
             if(g.steps>0&&risk(g,t)===0&&opts.every(p=>risk(g,p)>=5))return g.stop();
             const p=plan(g,t,opts,g.remaining);g.aiVisited.add(key(t.r,t.s));return g.move(p.r,p.s);
@@ -7679,14 +7696,18 @@
           case 'turn-end': return g.endTurn();
           case 'traffic': if(playComputerCard(g,owner,['street']))return true;return g.check();
           case 'hunter': return g.check();
-          case 'stealth': if(playComputerCard(g,owner,['camouflage']))return true;return g.stealth();
-          case 'rescue': if(playComputerCard(g,owner,['odor','dead','camouflage','angel']))return true;return g.acceptHit();
+          case 'stealth': if(playComputerCard(g,owner,['burrow','camouflage']))return true;return g.stealth();
+          case 'rescue': if(playComputerCard(g,owner,['odor','dead','camouflage','fight','angel']))return true;return g.acceptHit();
           case 'evade': return moveTo(g.evadeSpaces(),g.evade,pending);
           case 'camouflage-evade': return moveTo(g.camouflageSpaces(),g.camouflageEvade,pending);
           case 'predator-place': {const p=choose(g.placementSpaces(),p=>targetScore(g,p,owner));return p?g.placePredator(p.r,p.s):false;}
           case 'predator-source': {const p=choose(g.predators,p=>-targetScore(g,p,owner));return p?g.relocatePredator(p.id):false;}
           case 'odor-source': {const p=choose(g.odorSources(),p=>-targetScore(g,p,owner));return p?g.odorSelect(p.id):false;}
-          case 'flood-place': {const p=choose(g.floodTargets(),p=>targetScore(g,p,owner));return p?g.placeFlood(p.r,p.s):false;}
+          case 'flood-place': {let p=choose(g.floodTargets(),p=>targetScore(g,p,owner));if(g.hazardKind==='landslide'&&!p){g.landslideVertical=!g.landslideVertical;p=choose(g.floodTargets(),p=>targetScore(g,p,owner));}return p?g.placeFlood(p.r,p.s):false;}
+          case 'fertilizer-place': {const p=choose(g.fertilizerTargets(),p=>-risk(g,p)-Math.abs(p.r-(t?.r||1)));return p?g.placeFertilizer(p.r,p.s):false;}
+          case 'fight-retreat': return moveTo(g.retreatTargets(),g.retreat,pending);
+          case 'flight-choice': return g.flightChoice(g.flightTargets().length>0);
+          case 'flight-cross': return moveTo(g.flightTargets(),g.flyAcross);
           case 'bridge-cross': return moveTo(g.bridgeTargets(),g.crossBridge);
           case 'contest-choice': return g.chooseParity(Math.random()<.5?'odd':'even');
           case 'contest-roll': return g.rollContest();
@@ -7702,12 +7723,76 @@
           computerTimer=setTimeout(()=>{if(game!==g||decisionOwner(g)!==owner||document.querySelector('dialog[open]')||rolling)return;computerBusy=true;let ok=false;try{ok=computerAction(g,owner)!==false;}catch(e){console.error('Computer turn:',e);}finally{computerBusy=false;}if(ok)render();else{$('computer-status').textContent='Computer paused: no legal automatic action. Manual controls available.';computerPaused=true;}},230);
         }
         let computerPaused=false;
-        function updateComputerUI(){const owner=decisionOwner(game), bot=isComputer(owner);$('computer-status').textContent=bot?`Computer · Player ${owner+1} is thinking…`:'Human controls · your decision';$('computer-status').hidden=owner==null;computerPaused=false; scheduleComputer();}
+        function updateComputerUI(){const owner=decisionOwner(game), bot=isComputer(owner);$('computer-status').textContent=bot?`Computer · Player ${owner+1} is thinking…`:'Human controls · Player 2 is '+(isComputer(1)?'Computer':'Human');$('computer-status').hidden=owner==null;computerPaused=false; scheduleComputer();}
         // Prevent accidental control of an AI decision while preserving settings, camera, help and history.
-        document.addEventListener('click',e=>{if(computerPaused||!isComputer(decisionOwner(game)))return;const el=e.target.closest?.('#roll,#spawn,#stop,#pass,#accept,#steal-food,#leave-food,#phase-action,#response-cards,#rescue,#odd,#even,#family,#habitat-grid,#deck,.tile,.card-icon');if(el){e.preventDefault();e.stopImmediatePropagation();}},true);
+        document.addEventListener('click',e=>{if(computerPaused||!isComputer(decisionOwner(game)))return;const el=e.target.closest?.('#landslide-rotate,#flight-bonus,#flight-reserve,#flight-jump,#flight-back,#roll,#spawn,#stop,#pass,#accept,#steal-food,#leave-food,#phase-action,#response-cards,#rescue,#odd,#even,#family,#habitat-grid,#deck,.tile,.card-icon');if(el){e.preventDefault();e.stopImmediatePropagation();}},true);
         document.addEventListener('close',()=>scheduleComputer(),true);
         const openHumanHand=openHand;openHand=function(owner){if(isComputer(owner))return;return openHumanHand(owner);};
         $('shared-rules').insertAdjacentHTML('beforeend','<h3>Computer opponents</h3><p>Player 2 is computer-controlled by default. Settings lets you change player controllers or add human players. Computer opponents use the same dice, movement, card and survival rules.</p>');
+
+        // Version 35: seven new card types. All rules are implemented in the shared Game engine.
+        const newCardTypes=new Set(['fight','display','landslide','burrow','fertilizer','flight','swim']);
+        const preNew={canCard:GP.canCard,useCard:GP.useCard,neighbours:GP.neighbours,canContest:GP.canContest,roll:GP.roll,sharedNextMover:GP.sharedNextMover,move:GP.move};
+        const sameTile=(a,b)=>key(a.r,a.s)===key(b.r,b.s);
+        function validSafeTile(g,p){return p.r<=RESOURCE&&!g.floodAt(p.r,p.s)&&!g.predatorAt(p.r,p.s);}
+        GP.fertilizerTargets=function(){const out=[];for(let r=0;r<=RESOURCE;r++)for(let s=0;s<this.laneSize(r);s++){
+          const type=globalThis.FHTile(r,s)?.type;
+          if(globalThis.FHPrototype.active?!['green','ground'].includes(type):!PREDATOR_LANES.includes(r))continue;
+          const p={r,s};if(!this.roadAt(r,s)&&validSafeTile(this,p)&&!this.occupied(r,s)&&!this.isHome(r,s)&&!this.fertilized?.has(key(r,s)))out.push(p);
+        }return out;};
+        GP.placeFertilizer=function(r,s){if(this.phase!=='fertilizer-place'||!this.fertilizerTargets().some(p=>sameTile(p,{r,s})))return false;
+          (this.fertilized??=new Set()).add(key(r,s));this.phase=this.cardResume;this.cardResume=null;this.record('Fertilizer created a permanent patch with no normal Stealth Check.');return true;};
+        GP.canContest=function(enemy){if(this.displayOwners?.has(enemy.owner)||this.displayOwners?.has(this.active))return false;return preNew.canContest.call(this,enemy);};
+        GP.neighbours=function(r,s,owner=this.active){if(this.phase==='move'&&this.swimToken===this.selected&&this.token?.owner===owner&&this.token.r===r&&key(r,this.token.s)===key(r,s))return this.rawNeighbours(r,s,owner).filter(p=>this.floodAt(p.r,p.s)?.kind!=='landslide');return preNew.neighbours.call(this,r,s,owner);};
+        GP.flightTargets=function(){const t=this.token;if(!t||t.out||t.settled||(!globalThis.FHPrototype.active&&t.r===0))return [];
+          const a=squareCoordinate(t.r,t.s),out=[];for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){let crossed=false;for(let i=1;i<=2*(RESOURCE+SQUARE_HOME);i++){
+            const p=squarePosition(a.x+i*dx,a.z+i*dz);if(p.r>RESOURCE)break;
+            if(this.floodAt(p.r,p.s)){crossed=true;continue;}
+            if(crossed&&validSafeTile(this,p)&&!this.occupied(p.r,p.s,[t.id])&&!this.roadAt(p.r,p.s))out.push(p);break;
+          }}return out;};
+        GP.flightChoice=function(cross){if(this.phase!=='flight-choice')return false;this.phase=this.cardResume;this.cardResume=null;
+          if(cross){this.flightReady=this.selected;this.record('Flight reserved: use Fly across hazard when next to a flood or landslide during this movement.');}
+          else {if(this.shared&&this.phase==='shared-action')this.sharedBonus+=3;else this.remaining+=3;this.record('Flight adds three movement points.');}return true;};
+        GP.flyAcross=function(r,s){if(this.phase!=='flight-cross'||this.flightReady!==this.selected||!this.flightTargets().some(p=>sameTile(p,{r,s})))return false;
+          const t=this.token;this.flightReady=null;this.phase='move';t.r=r;t.s=(r||globalThis.FHPrototype.active)?this.wrapLane(r,s):0;this.steps++;this.record(`${this.name(t)} flew across a hazard to dry ground.`);this.collect(t);return true;};
+        // Prefer the actual route backwards, then legal retreat destinations three steps away.
+        GP.retreatTargets=function(){const t=this.tokens.find(v=>v.id===this.pending?.token);if(!t)return [];
+          const valid=p=>validSafeTile(this,p)&&!this.occupied(p.r,p.s,[t.id]);
+          const hist=this.retreatHistory?.get(t.id)||[];let cur={r:t.r,s:t.s},back=[];
+          for(let i=hist.length-1;i>=0&&back.length<3;i--){const p=hist[i];if(sameTile(cur,p))continue;if(!valid(p)||!this.rawNeighbours(cur.r,cur.s,t.owner).some(q=>sameTile(q,p)))break;back.push(p);cur=p;}
+          if(back.length===3&&!sameTile(cur,t))return [cur];
+          let level=[{r:t.r,s:t.s}],seen=new Set([key(t.r,t.s)]),best=[];
+          for(let depth=1;depth<=3;depth++){let next=[];for(const a of level)for(const p of this.rawNeighbours(a.r,a.s,t.owner))if(!seen.has(key(p.r,p.s))&&valid(p)){seen.add(key(p.r,p.s));next.push(p);}if(!next.length)break;best=next;level=next;}
+          return best;};
+        GP.retreat=function(r,s){if(this.phase!=='fight-retreat'||!this.retreatTargets().some(p=>sameTile(p,{r,s})))return false;const p=this.pending,t=this.tokens.find(v=>v.id===p.token);this.pending=null;this.returnFruit(t);t.r=r;t.s=(r||globalThis.FHPrototype.active)?this.wrapLane(r,s):0;if(t.id===this.selected)this.remaining=0;this.record(`${this.name(t)} fled and returned carried food to its source.`);this.resolveLanding(t,p.done,true);return true;};
+        // Clear per-movement effects as movement control passes to another animal. A reserved leader Flight survives sharedBegin.
+        GP.roll=function(){if(this.phase==='roll'){this.displayOwners?.delete(this.active);this.swimToken=null;this.flightReady=null;this.retreatHistory=new Map();}return preNew.roll.call(this);};
+        GP.sharedNextMover=function(){const prev=this.selected, wasQueue=this.sharedQueue?.length;const reserved=this.phase==='shared-action'?this.flightReady:null;const result=preNew.sharedNextMover.call(this);this.swimToken=null;this.flightReady=(reserved===this.selected&&this.phase==='move')?reserved:null;return result;};
+        GP.move=function(r,s){const t=this.token,from=t?{r:t.r,s:t.s}:null;const result=preNew.move.call(this,r,s);if(result&&t&&from&&!sameTile(t,from)){const hist=(this.retreatHistory??=new Map()).get(t.id)||[];hist.push(from);this.retreatHistory.set(t.id,hist.slice(-16));}return result;};
+        GP.canCard=function(owner,index){const c=this.players[owner]?.hand[index];if(!c||!newCardTypes.has(c.type))return preNew.canCard.call(this,owner,index);
+          if(this.players[owner].eliminated||c.availableRound>this.round)return false;
+          const t=this.token,action=owner===this.active&&(this.shared?this.phase==='shared-action'&&owner===this.sharedLeader&&!this.sharedUsed:['roll','move','turn-end'].includes(this.phase));
+          switch(c.type){
+            case 'fight':return this.phase==='rescue'&&this.pending?.stealthFailed&&owner===this.cardOwner()&&this.retreatTargets().length>0;
+            case 'burrow':return this.phase==='stealth'&&owner===this.cardOwner()&&this.pending?.proximityRerolls>0&&!(this.pending.checksMade>0);
+            case 'display':return action&&!this.displayOwners?.has(owner);
+            case 'landslide':{if(!action)return false;const prev=this.hazardKind,v=this.landslideVertical;this.hazardKind='landslide';this.landslideVertical=false;let n=this.floodTargets().length; if(!n){this.landslideVertical=true;n=this.floodTargets().length;}this.hazardKind=prev;this.landslideVertical=v;return n>0;}
+            case 'fertilizer':return action&&this.fertilizerTargets().length>0;
+            case 'swim':return owner===this.active&&this.phase==='move'&&t&&this.remaining>0&&this.swimToken!==t.id&&this.rawNeighbours(t.r,t.s,t.owner).some(p=>{const h=this.floodAt(p.r,p.s);return h&&h.kind!=='landslide';});
+            case 'flight':return !!t&&owner===this.active&&this.flightReady!==t.id&&((action&&(this.shared||this.phase==='move'))||(this.phase==='move'&&this.flightTargets().length>0));
+          }return false;};
+        GP.useCard=function(owner,index){const c=this.players[owner]?.hand[index];if(!c||!newCardTypes.has(c.type))return preNew.useCard.call(this,owner,index);if(!this.canCard(owner,index))return false;
+          this.players[owner].hand.splice(index,1);this.discard.push(c.type);this.record(`${this.players[owner].animal} used ${CARDS[c.type].name}.`);
+          const phase=this.phase;if(this.shared&&phase==='shared-action')this.sharedUsed=true;
+          switch(c.type){
+            case 'fight':this.phase='fight-retreat';break;
+            case 'burrow':this.pending.proximityRerolls=0;this.record('Burrowing: only one Stealth Check is now required.');break;
+            case 'display':(this.displayOwners??=new Set()).add(owner);break;
+            case 'landslide':this.hazardKind='landslide';this.landslideVertical=false;if(!this.floodTargets().length)this.landslideVertical=true;this.cardResume=phase;this.phase='flood-place';break;
+            case 'fertilizer':this.cardResume=phase;this.phase='fertilizer-place';break;
+            case 'flight':if(this.shared&&phase==='move'){this.flightReady=this.selected;this.phase='flight-cross';}else{this.cardResume=phase;this.phase='flight-choice';}break;
+            case 'swim':this.swimToken=this.selected;break;
+          }return true;};
 
         render();
       })();

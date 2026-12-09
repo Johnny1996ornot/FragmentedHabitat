@@ -1986,6 +1986,62 @@
       .habitat-plot .owner { font-size:9px; font-weight:800; }
       .muted { color:var(--muted); font-size:12px; line-height:1.45; }
     .computer-player strong { color: #9ddfba; } .computer-player { border: 1px solid #527f70; }
+
+      /* Version 37: player strip above the board; history below territory. */
+      .top-players { flex:0 0 auto; padding:10px 12px; margin-bottom:8px; min-width:0; }
+      .top-players .section-label { margin-bottom:5px; }
+      .top-players #roster { display:flex; gap:8px; overflow-x:auto; padding:3px; scrollbar-width:thin; }
+      .top-players .player-row { flex:1 0 220px; max-width:340px; min-width:0; min-height:52px; padding:7px; border-radius:8px; background:#173448; grid-template-columns:28px minmax(0,1fr) 35px 25px; }
+      .top-players .player-row.active { background:#234637; outline:1px solid #8ec9a4; }
+      .top-players .player-row strong { font-size:12px; }
+      .top-players .player-row small { font-size:10px; white-space:normal; }
+      .game-hud { overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; padding-right:3px; }
+      .game-hud > .panel { flex-shrink:0; }
+      .game-hud .habitat-panel { margin-top:0; }
+      .game-hud .habitat-grid { max-width:270px; margin:8px auto; gap:4px; }
+      .game-hud .habitat-plot { aspect-ratio:1.25; }
+      .history-panel { min-height:130px; }
+      .history-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+      .history-heading .section-label { display:block !important; margin:0; }
+      .history-hint { color:var(--muted); font-size:10px; margin:3px 0 7px; }
+      #history-feed { max-height:190px; min-height:70px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain; }
+      .history-entry { padding:7px 3px; border-bottom:1px solid #284258; color:#c9dbe2; font-size:11px; line-height:1.45; overflow-wrap:anywhere; }
+      .history-entry:first-child { color:var(--mint); }
+      #event-log { overflow-wrap:anywhere; }
+      @media(max-width:800px){
+        .top-players { padding:5px; margin-bottom:4px; }
+        .top-players .section-label { font-size:9px; margin:0 0 2px; }
+        .top-players #roster { gap:5px; }
+        .top-players .player-row { flex:1 0 175px; min-height:38px; height:auto; padding:4px; grid-template-columns:20px minmax(0,1fr) 25px 18px; }
+        .top-players .player-row small { font-size:8px; }
+        .game-hud { display:flex; flex-direction:column; }
+        .game-hud .habitat-panel > .section-label { display:block; }
+        .game-hud .history-panel { padding:8px; }
+        .app { grid-template-rows:64px minmax(235px,1fr) minmax(0,auto); }
+      }
+
+      @media(min-width:801px){
+        .game-hud { gap:8px; }
+        .game-hud > .panel { padding:10px; }
+        .game-hud .round-tag { font-size:18px; }
+        .game-hud .turn-tools { margin:6px 0; gap:8px; }
+        .game-hud .dice { width:46px; height:46px; font-size:36px; }
+        .game-hud .turn-tools .deck-stack { width:42px; height:57px; margin-bottom:3px; }
+        .game-hud .turn-tools .deck-star { font-size:21px; }
+        .game-hud .turn-tools .deck-caption { font-size:9px; }
+        .game-hud .goal { margin:4px 0; font-size:11px; }
+        .game-hud .turn-help,.game-hud .status { font-size:11px; margin-top:4px; }
+        .game-hud .control-actions,.game-hud .family-picks { margin-top:5px; gap:5px; }
+        .game-hud .control-actions .btn { padding:6px 9px; }
+        .game-hud .control-actions #roll { padding:8px; }
+        .game-hud .habitat-grid { max-width:224px; }
+        .game-hud .habitat-panel .muted { font-size:10px; }
+        .game-hud .habitat-panel .section-label { margin-bottom:4px; }
+        .game-hud .habitat-plot { font-size:16px; }
+        .game-hud .habitat-plot .owner { font-size:8px; }
+        .history-panel { min-height:105px; }
+        .history-heading .btn { padding:4px 8px; }
+      }
 </style>
   </head>
   <body>
@@ -2009,12 +2065,16 @@
         </div>
 
         <footer>
-          VERSION 36 · HUMAN VS COMPUTER<br /><button class="btn" id="history">
+          VERSION 37 · HUMAN VS COMPUTER<br /><button class="btn" id="history">
             Recent events
           </button>
         </footer>
       </aside>
       <section class="stage" aria-label="Square game board">
+        <section class="panel top-players" aria-label="Player information">
+          <p class="section-label">Players · habitat plots · food reserve</p>
+          <div id="roster"></div>
+        </section>
         <div class="scene">
           <svg
             id="board"
@@ -2127,15 +2187,17 @@
           <div id="family" class="family-picks"></div>
           <p id="status" class="status" aria-live="polite"></p>
         </section>
-        <section class="panel">
-          <p class="section-label">Players · habitat plots · food reserve</p>
-          <div id="roster"></div>
-        </section>
+
         <section class="panel habitat-panel">
           <p class="section-label" id="habitat-plots-label">Central habitat · 36 plots</p>
           <p class="muted">Exchange one food for one plot. Select any empty plot. Starting plots are shown in each player's color.</p>
           <div id="habitat-grid" class="habitat-grid" aria-label="36 claimable habitat plots"></div>
           <p id="habitat-help" class="muted" aria-live="polite">Select an empty plot while it is your turn and you have food.</p>
+        </section>
+        <section class="panel history-panel" aria-label="Game history">
+          <div class="history-heading"><p class="section-label">Game history</p><button class="btn" id="history-expand">Expand</button></div>
+          <p class="history-hint">Latest events first</p>
+          <div id="history-feed" role="log" aria-label="Game events" tabindex="0"></div>
         </section>
       </aside>
     </main>
@@ -3065,7 +3127,8 @@
       <button class="btn" data-close="design-dialog">Close</button>
     </dialog>
     <dialog id="history-dialog">
-      <h2>Recent events</h2>
+      <h2>Game history</h2>
+      <p>Latest events first · full current match</p>
       <pre id="event-log"></pre>
       <button class="btn" data-close="history-dialog">Close</button>
     </dialog>
@@ -3843,7 +3906,7 @@
           }
           record(message) {
             this.log.push(message);
-            if (this.log.length > 40) this.log.shift();
+            // Keep the complete history for this match.
           }
           dice() {
             return 1 + Math.min(5, Math.floor(this.rng() * 6));
@@ -6873,7 +6936,25 @@
               ? `Player ${game.pendingDraw.owner + 1}: DRAW ONE`
               : `${game.deck.length} in deck · ${game.predators.length}/50 predators`;
           $("deck-caption").classList.toggle("pending", game.phase === "draw");
-          $("event-log").textContent = game.log.slice(-8).join("\n");
+          $("event-log").textContent = game.log.slice().reverse().join("\n\n");
+          const feed = $("history-feed");
+          const historyText = JSON.stringify(game.log);
+          if (feed.dataset.snapshot !== historyText) {
+            const atTop = feed.scrollTop < 5;
+            const previousHeight = feed.scrollHeight;
+            const previousTop = feed.scrollTop;
+            const resetHistory = feed.dataset.snapshot && JSON.parse(feed.dataset.snapshot).length > game.log.length;
+            const entries = document.createDocumentFragment();
+            game.log.slice().reverse().forEach((message) => {
+              const item = document.createElement("div");
+              item.className = "history-entry";
+              item.textContent = message;
+              entries.append(item);
+            });
+            feed.replaceChildren(entries);
+            feed.dataset.snapshot = historyText;
+            feed.scrollTop = atTop || resetHistory ? 0 : Math.max(0, previousTop + feed.scrollHeight - previousHeight);
+          }
           if ($("hand-dialog").open) renderHand();
           if (rolling) $("roll").disabled = true;
             $("board-mode").textContent = game.shared ? "Same Dispersal" :
@@ -7017,7 +7098,7 @@
           $("capacity").value = String(game.capacity);
           $("settings-dialog").showModal();
         };
-        $("history").onclick = () => $("history-dialog").showModal();
+        $("history").onclick = $("history-expand").onclick = () => $("history-dialog").showModal();
         $("token-designs").onclick = () => {
           $("token-gallery").replaceChildren();
           const savedZoom = zoom;

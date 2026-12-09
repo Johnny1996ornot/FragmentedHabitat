@@ -2067,7 +2067,7 @@
         </div>
 
         <footer>
-          VERSION 41 · WEBGL / SVG<br /><button class="btn" id="history" hidden>Recent events</button>
+          VERSION 45 · WEBGL / SVG<br /><button class="btn" id="history" hidden>Recent events</button>
         </footer><div id="shared-launch-wrap"><button id="shared-launch">Same Dispersal Capacity</button><button id="shared-help" aria-label="Same Dispersal Capacity rulebook">?</button></div>
       </aside>
       <section class="stage" aria-label="Square game board">
@@ -3159,7 +3159,7 @@
       @media(max-width:750px){.prototype-layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.prototype-controls{max-height:210px;display:grid;grid-template-columns:1fr 1fr}.prototype-controls small{grid-column:1/-1}}
     </style>
     <style>#shared-launch-wrap{position:static;margin-top:8px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}#shared-launch,#shared-help{background:#b6e2b7;color:#102c25;border:0;border-radius:9px;padding:10px;font-weight:800}#shared-help{border-radius:50%}#shared-dialog{width:min(760px,95vw)}#shared-dialog .rule-card{margin:8px 0} @media(max-width:800px){#shared-launch-wrap{bottom:47px}#shared-launch,#shared-help{padding:5px;font-size:9px}}</style>
-    <dialog id="shared-dialog"><div class="help-heading"><h2>Same Dispersal Capacity</h2><button class="btn" data-close="shared-dialog">Close ✕</button></div><p>Alternative mode · same board and deck, different turn structure.</p><div id="shared-rules"></div><div class="actions"><button class="btn primary" id="shared-start">Start new shared game</button><button class="btn" id="shared-classic">Return to Classic</button></div><p>Starting a mode creates a new game on the default board. The ? button opens these rules without changing the game.</p></dialog>
+    <dialog id="shared-dialog"><div class="help-heading"><h2>Same Dispersal Capacity</h2><button class="btn" data-close="shared-dialog">Close ✕</button></div><p>Alternative mode · same board and deck, different turn structure.</p><div class="actions"><button class="btn primary" id="shared-start">Start new shared game</button><button class="btn" id="shared-classic">Return to Classic</button></div><p>Starting a mode creates a new game on the default board.</p><div id="shared-rules"></div><p>The ? button opens these rules without changing the game.</p></dialog>
     <button id="prototype-launch" type="button">⚒ PROTOTYPE</button>
     <dialog id="prototype-dialog" aria-label="Prototype board builder">
       <div class="prototype-header"><div><strong>⚒ PROTOTYPE — Blank square board builder</strong><p>Paint on the light-green board, then deploy to replace the default layout.</p></div><button class="btn" id="prototype-close">Close ✕</button></div>
@@ -8006,7 +8006,40 @@
               else act(() => game.move(r, s));
             
         }
+        // Track actual displacement in world coordinates, independently of camera,
+        // food, turn phase and rendering mode. Model nose is local +Z.
+        const facingRecords=new WeakMap();
+        function initialFacing(t,here){
+          let target;
+          if(game.mode==='reverse') target={x:0,z:0};
+          else if(globalThis.FHPrototype.active){
+            let best=Infinity;
+            for(const [id,tile] of Object.entries(globalThis.FHPrototype.playTiles||globalThis.FHPrototype.tiles||{})){
+              if(!['food','rich'].includes(tile.type))continue;
+              const parts=id.split(':');
+              const pos=parts[0]==='c'?centre(0,(Number(parts[2])+SQUARE_HOME)*11+Number(parts[1])+SQUARE_HOME):centre(Number(parts[0]),Number(parts[1]));
+              const d=(pos.x-here.x)**2+(pos.z-here.z)**2;
+              if(d>1e-10&&d<best){best=d;target=pos;}
+            }
+          }else{
+            const sectors=game.resourceSpaces||[];
+            const sector=sectors[Math.floor(t.owner*sectors.length/game.players.length)]??0;
+            target=centre(RESOURCE,sector);
+          }
+          if(!target)target={x:here.x,z:here.z+1};
+          return Math.atan2(target.x-here.x,target.z-here.z);
+        }
+        function updateAnimalFacing(){
+          for(const t of game.tokens){
+            if(t.out)continue;
+            const here=centre(t.r,t.s),old=facingRecords.get(t);
+            let yaw=old?old.yaw:initialFacing(t,here);
+            if(old){const dx=here.x-old.x,dz=here.z-old.z;if(dx*dx+dz*dz>1e-10)yaw=Math.atan2(dx,dz);}
+            facingRecords.set(t,{x:here.x,z:here.z,yaw});
+          }
+        }
         function board(){
+          updateAnimalFacing();
           if(graphicsMode==='three'&&threeView){
             if(cameraTimer!==null){clearTimeout(cameraTimer);cameraTimer=null;}
             try{threeView.draw();$('zoom').textContent=`${Math.round(zoom*100)}%`;return;}
@@ -8069,35 +8102,16 @@
           }
           const palette={rat:['#a9a5a1','#e5d8cc'],squirrel:['#c67538','#f5dcb1'],raccoon:['#8c9599','#e6e4d8'],rabbit:['#f1e4de','#fff7e9'],capybara:['#ae8058','#d1a37c'],tarsier:['#a58562','#e4cfa7'],beetle:['#328b6a','#8bc8a0'],koala:['#9ba4ae','#e1dfe0'],fox:['#d47d42','#f5dec5'],cat:['#b3a39c','#e8dacb'],coyote:['#ac9779','#e9d6b7'],snake:['#6caa58','#a4c77c'],vulture:['#695e70','#d1b0a2']};
           const homeColorByOwner=['#f3c96f','#d29a57','#8fcc6b','#dc7c6f','#9ea8d8','#8ac8cf','#d59ccc','#cdd77e'];
-          function faceAngleFromTo(x1,z1,x2,z2){return Math.atan2((x2-x1),(z2-z1));}
-          function animalFacing(t){
-            const here=centre(t.r,t.s);
-            let target=null;
-            if(game.mode==='reverse') target={x:0,z:0};
-            else if(t.cargo>0) target={x:0,z:0};
-            else if(t.r===RESOURCE){const outward=2.1;target={x:here.x*outward,z:here.z*outward};}
-            else if(t.r===0){
-              if(game.mode==='reverse') target={x:0,z:0};
-              else {
-                const sector=(game.resourceSpaces||[])[t.owner % Math.max(1,game.resourceSpaces?.length||1)] || 0;
-                target=centre(RESOURCE,sector);
-              }
-            } else if(protoActive()){
-              const foods=[];
-              const source=globalThis.FHPrototype.playTiles||globalThis.FHPrototype.tiles||{};
-              for(const [k,v] of Object.entries(source)) if(v && (v.type==='food'||v.type==='rich')) { const [r,s]=k.split(',').map(Number); foods.push(centre(r,s)); }
-              if(foods.length){let best=foods[0],bd=1e9;for(const f of foods){const d=(f.x-here.x)**2+(f.z-here.z)**2;if(d<bd){bd=d;best=f;}} target=best;}
-              else target={x:here.x*1.7,z:here.z*1.7};
-            } else target={x:here.x*1.9,z:here.z*1.9};
-            return target?faceAngleFromTo(here.x,here.z,target.x,target.z)+Math.PI:Math.PI;
-          }
+          // Animal noses point along local +Z. Rotate +Z directly toward the target.
+          function faceAngleFromTo(x1,z1,x2,z2){return Math.atan2(x2-x1,z2-z1);}
+          function animalFacing(t){return facingRecords.get(t)?.yaw ?? 0;}
           function predatorFacing(pred){
             const here=centre(pred.r,pred.s);
             const prey=game.tokens.filter(t=>!t.out&&!t.settled).map(t=>({t,p:centre(t.r,t.s)}));
             if(!prey.length) return 0;
             let best=prey[0].p,bd=1e9;
             for(const q of prey){const d=(q.p.x-here.x)**2+(q.p.z-here.z)**2;if(d<bd){bd=d;best=q.p;}}
-            return faceAngleFromTo(here.x,here.z,best.x,best.z)+Math.PI;
+            return faceAngleFromTo(here.x,here.z,best.x,best.z);
           }
           function houseStyle(owner){
             const animal=(game.players[owner]?.animal||'').toLowerCase();
@@ -8229,7 +8243,7 @@
           }
           function draw(){
             // Camera-only input reuses all scene meshes.
-            const state=JSON.stringify([game.mode,game.phase,game.active,game.selected,game.remaining,game.steps,game.round,game.habitatPlots,game.tokens,game.predators,game.officers,[...game.harvested], [...(game.fertilized||[])],game.log.length,protoActive(),protoActive()?globalThis.FHPrototype.playTiles||globalThis.FHPrototype.tiles:null,threeTargets().map(p=>[p.r,p.s]),game.floods]);
+            const state=JSON.stringify([game.mode,game.phase,game.active,game.selected,game.remaining,game.steps,game.round,game.habitatPlots,game.tokens,game.tokens.map(t=>facingRecords.get(t)?.yaw),game.predators,game.officers,[...game.harvested], [...(game.fertilized||[])],game.log.length,protoActive(),protoActive()?globalThis.FHPrototype.playTiles||globalThis.FHPrototype.tiles:null,threeTargets().map(p=>[p.r,p.s]),game.floods]);
             if(state!==lastState||lastGame!==game){rebuild();lastState=state;lastGame=game;}
             const w=canvas.parentElement.clientWidth,h=canvas.parentElement.clientHeight;if(w<1||h<1)return;
             if(w!==lastWidth||h!==lastHeight){renderer.setSize(w,h,false);lastWidth=w;lastHeight=h;}

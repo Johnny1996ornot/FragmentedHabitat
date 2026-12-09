@@ -2223,7 +2223,7 @@
       </header>
       <div class="book-content">
         <p class="book-intro">
-          Cross the landscape, collect food, survive hunters and predators, and expand your habitat. Each player begins with two habitat plots. Exchange delivered food at one food per plot; surrender one plot or spend one food to revive a champion. The player with the most plots wins when all 36 plots are occupied, or when only one player has surviving animals.
+          Cross the landscape, collect food, survive hunters and predators, and expand your habitat. In Classic, each player begins with two habitat plots, three stored food and four cards. Exchange delivered food at one food per plot; surrender one plot or spend one food to revive a champion. The player with the most plots wins when all 36 plots are occupied, or when only one player has surviving animals.
         </p>
         <nav class="book-nav">
           <a href="#book-classic">Classic</a
@@ -2445,11 +2445,11 @@
               >Settlement and recruitment
             </h4>
             <p>
-              Start with zero central plots. Each successful arrival establishes one plot. The first player with six settlers wins; otherwise the most settlers wins when carrying capacity is reached or competition ends. Settlers cannot be targeted or pushed and
+              Start with zero central plots, three stored food and four cards. Each successful arrival establishes one plot. The first player with six settlers wins; otherwise the most settlers wins when carrying capacity is reached or competition ends. Settlers cannot be targeted or pushed and
               count as surviving animals. Before rolling, recruit at your edge
               habitat for free, with at most three travelling animals at once.
               If you have no travelling animals but are still in the game,
-              recruit one to take your turn. Revival may consume an established habitat plot or use an eligible protection card.
+              recruit one to take your turn. Revival costs 1 food or one owned habitat plot unless a protection or rescue effect applies.
             </p>
             <h4>
               <span class="book-mark" aria-hidden="true"
@@ -3085,7 +3085,7 @@
       <h2 id="reset-title">Start again?</h2>
       <p id="mode-warning" hidden></p>
       <p>
-        This clears all food, cards and positions. Each player restarts with 2 habitat plots and no starting food.
+        This clears all food, cards and positions. Each player restarts with 2 habitat plots, 3 starting food and 4 cards.
       </p>
       <div class="toolbar">
         <button id="confirm-reset" class="btn primary">Reset game</button
@@ -3106,7 +3106,7 @@
         Habitat Colonization.
       </p>
       <p>
-        Each player starts a new population at the edge with one animal, zero central habitat plots, and starting cards at an edge habitat. Guide animals toward the central habitat and compete to claim its 36 plots.
+        Each player starts a new population at the edge with one animal, zero central habitat plots, three stored food and four starting cards at an edge habitat. Guide animals toward the central habitat and compete to claim its 36 plots.
       </p>
       <button class="btn primary" data-close="extinction-dialog">
         Continue to Colonization
@@ -3421,7 +3421,7 @@
               (_, id) => ({
                 id,
                 animal: ANIMALS[id],
-                food: 0,
+                food: 3,
                 hand: [],
                 eliminated: false,
               }),
@@ -3482,7 +3482,7 @@
             this.resourceCapacity = 24;
             this.resourceVisits = 0;
             this.log = [
-              this.mode==="reverse"?"No predators start on the board. Each player starts at the edge with four cards and no central plots.":"No predators start on the board. Stop on green to roll Stealth. Each player starts with two habitat plots and four cards.",
+              this.mode==="reverse"?"No predators start on the board. Each player starts at the edge with three stored food, four cards and no central plots.":"No predators start on the board. Stop on green to roll Stealth. Each player starts with two habitat plots, three stored food and four cards.",
             ];
             this.deck = Object.entries(CARDS).flatMap(([type, c]) =>
               Array(c.count).fill(type),
@@ -3499,7 +3499,7 @@
                 p.hand.push({ type: this.deck.pop(), availableRound: 1 }),
               );
             this.record(
-              this.mode==="reverse"?"Colonization: start at the outer edge with zero central plots. Reach the center to establish a plot.":"Each player starts with two habitat plots and no food. Delivered food can be exchanged one-for-one for additional plots. Click the card icon beside your name to view cards.",
+              this.mode==="reverse"?"Colonization: start at the outer edge with zero central plots. Reach the center to establish a plot.":"Each player starts with two habitat plots, three stored food and four cards. Delivered food can be exchanged one-for-one for additional plots. One food or one owned habitat plot revives a champion. Click the card icon beside your name to view cards.",
             );
           }
           laneSize(r) {
@@ -8089,7 +8089,7 @@
               if(foods.length){let best=foods[0],bd=1e9;for(const f of foods){const d=(f.x-here.x)**2+(f.z-here.z)**2;if(d<bd){bd=d;best=f;}} target=best;}
               else target={x:here.x*1.7,z:here.z*1.7};
             } else target={x:here.x*1.9,z:here.z*1.9};
-            return target?faceAngleFromTo(here.x,here.z,target.x,target.z):0;
+            return target?faceAngleFromTo(here.x,here.z,target.x,target.z)+Math.PI:Math.PI;
           }
           function predatorFacing(pred){
             const here=centre(pred.r,pred.s);
@@ -8097,7 +8097,7 @@
             if(!prey.length) return 0;
             let best=prey[0].p,bd=1e9;
             for(const q of prey){const d=(q.p.x-here.x)**2+(q.p.z-here.z)**2;if(d<bd){bd=d;best=q.p;}}
-            return faceAngleFromTo(here.x,here.z,best.x,best.z);
+            return faceAngleFromTo(here.x,here.z,best.x,best.z)+Math.PI;
           }
           function houseStyle(owner){
             const animal=(game.players[owner]?.animal||'').toLowerCase();

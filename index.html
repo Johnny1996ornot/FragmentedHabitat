@@ -2065,13 +2065,13 @@
 #help-dialog .unified-help h2{font-size:clamp(30px,3vw,52px);line-height:1.15;margin:5px 0;}
 #help-dialog .unified-help .book-intro{max-width:1250px;margin:10px 0 16px;font-size:clamp(13px,1.1vw,17px);}
 #help-dialog .book-tabs{position:static;top:auto;background:none;margin:0;padding:0 0 14px;border:0;gap:8px;}
-#help-dialog .book-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;}
+#help-dialog .book-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-behavior:auto;scroll-snap-type:none;overflow-anchor:none;}
 #help-dialog .book-content{max-width:none;margin:0;padding:24px clamp(20px,4vw,72px) 40px;}
 #help-dialog .cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;}
 #help-dialog .book-panel>section:first-child,#help-dialog .book-panel>.book-modes{margin-top:0;}
 #help-dialog .group-heading{margin:28px 0 12px;}
 #help-dialog .book-tab{white-space:nowrap;}
-@media(max-width:700px){#help-dialog .unified-help{padding:12px 16px 0;}#help-dialog .book-tabs{flex-wrap:nowrap;overflow-x:auto;}#help-dialog .book-content{padding:16px;}#help-dialog .unified-help .book-intro{max-height:100px;overflow:auto;}#help-dialog .book-tab{font-size:12px;padding:8px 10px;}}
+@media(max-width:700px){#help-dialog .unified-help{padding:12px 16px 0;}#help-dialog .book-tabs{flex-wrap:nowrap;overflow-x:auto;}#help-dialog .book-content{padding:16px;}#help-dialog .unified-help .book-intro{max-height:none;overflow:visible;}#help-dialog .book-tab{font-size:12px;padding:8px 10px;}}
 @media print{#help-dialog[open]{display:block!important;height:auto!important;overflow:visible!important;}#help-dialog .book-scroll{overflow:visible!important;display:block;}#help-dialog .book-panel{display:block!important;}#help-dialog .book-tabs{display:none!important;}#help-dialog .cards-grid{display:block;}#help-dialog .unified-help{position:static;}html,body{height:auto!important;overflow:visible!important;}}
 </style></head>
   <body>
@@ -2236,7 +2236,7 @@
       <div id="hand-list"></div>
       <button class="btn" data-close="hand-dialog">Close</button>
     </dialog>
-    <dialog id="help-dialog"><header class="book-header unified-help"><div class="help-top"><div><span class="book-eyebrow">FRAGMENTED HABITAT · RULEBOOK · HABITAT EDITION</span><h2>How to Play</h2></div><div class="book-actions"><button class="btn" onclick="window.print()">Print rules</button><button class="btn primary" data-close="help-dialog">Back to game ×</button></div></div><p class="book-intro">Cross the landscape, collect food, survive hunters and predators, and expand your habitat. In Classic, each player begins with two habitat plots, three stored food and five cards. Exchange delivered food at one food per plot; surrender one plot or spend one food to revive a champion. The player with the most plots wins when all 36 plots are occupied, or when only one player has surviving animals.</p><nav class="book-tabs" aria-label="Rulebook sections"><button class="book-tab active" data-help-tab="overview" aria-pressed="true">Overview & Setup</button><button class="book-tab" data-help-tab="board" aria-pressed="false">Reading the Board</button><button class="book-tab" data-help-tab="modes" aria-pressed="false">Game Modes</button><button class="book-tab" data-help-tab="turns" aria-pressed="false">Turn Sequence</button><button class="book-tab" data-help-tab="hazards" aria-pressed="false">Hazards & Survival</button><button class="book-tab" data-help-tab="competition" aria-pressed="false">Competition</button><button class="book-tab" data-help-tab="cards" aria-pressed="false">Cards</button><button class="book-tab" data-help-tab="shared" aria-pressed="false">Same Dispersal</button><button class="book-tab" data-help-tab="content" aria-pressed="false">Game Content</button></nav></header><div class="book-scroll"><main class="book-content"><section class="book-panel active" data-help-panel="overview"><div class="book-setup"><strong>1–8 players · human or CPU</strong><span>1 animal</span><span>3 stored food</span><span>5 cards · ready immediately</span></div><div class="rule-grid"><section class="rule-card"><h4>Classic</h4><p>Start in the central habitat with 2 claimed plots.</p></section><section class="rule-card"><h4>Colonization</h4><p>Start at the edge with 0 central plots.</p></section><section class="rule-card"><h4>How to win</h4><p>Classic: claim the most plots when the game ends. Colonization: settle six animals first, or have the most settlers when carrying capacity is reached. See Game Modes for the complete conditions.</p></section></div></section><section class="book-panel" data-help-panel="board"><section class="board-guide" id="book-map">
+    <dialog id="help-dialog"><header class="book-header unified-help"><div class="help-top"><div><span class="book-eyebrow">FRAGMENTED HABITAT · RULEBOOK · HABITAT EDITION</span><h2>How to Play</h2></div><div class="book-actions"><button class="btn" onclick="window.print()">Print rules</button><button class="btn primary" data-close="help-dialog">Back to game ×</button></div></div><p class="book-intro">Cross the landscape, collect food, survive hunters and predators, and expand your habitat. In Classic, each player begins with one habitat plot, three stored food and five cards. Exchange delivered food at one food per plot; surrender one plot or spend one food to revive a champion.</p><nav class="book-tabs" aria-label="Rulebook sections"><button class="book-tab active" data-help-tab="overview" aria-pressed="true">Overview & Setup</button><button class="book-tab" data-help-tab="board" aria-pressed="false">Reading the Board</button><button class="book-tab" data-help-tab="modes" aria-pressed="false">Game Modes</button><button class="book-tab" data-help-tab="turns" aria-pressed="false">Turn Sequence</button><button class="book-tab" data-help-tab="hazards" aria-pressed="false">Hazards & Survival</button><button class="book-tab" data-help-tab="competition" aria-pressed="false">Competition</button><button class="book-tab" data-help-tab="cards" aria-pressed="false">Cards</button><button class="book-tab" data-help-tab="content" aria-pressed="false">Game Content</button></nav></header><div class="book-scroll"><main class="book-content"><section class="book-panel active" data-help-panel="overview"><div class="book-setup"><strong>1–8 players · human or CPU</strong><span>1 animal</span><span>3 stored food</span><span>5 cards · ready immediately</span></div><div class="rule-grid"><section class="rule-card"><h4>Classic</h4><p>Start in the central habitat with 1 claimed plot.</p><h4>How to win Classic</h4><p>Claim the most habitat plots when all 36 plots are occupied or all resource patches are empty. The last surviving player also wins.</p></section><section class="rule-card"><h4>Colonization</h4><p>Start at the edge with 0 central plots.</p><h4>How to win Colonization</h4><p>Settle six animals first, or have the most settlers when carrying capacity is reached. The last surviving player also wins.</p></section></div></section><section class="book-panel" data-help-panel="board"><section class="board-guide" id="book-map">
 <h3>Read the board</h3>
 <p>
             Follow the numbers from the centre to the edge. These maps identify
@@ -2246,7 +2246,7 @@
 <div class="board-guide-grid">
 <figure>
 <h4>Classic · Square board</h4>
-<svg aria-label="Square Classic board map showing central habitat, four inner green lanes, three road lanes, median strip, three outer road lanes, four outer green lanes, and edge resources" role="img" viewbox="0 0 420 420">
+<svg aria-label="Square Classic board map showing central habitat, four inner green lanes, three road lanes, center island, three outer road lanes, four outer green lanes, and edge resources" role="img" viewbox="0 0 420 420">
 <rect fill="#d3a660" height="390" stroke="#183447" stroke-width="1" width="390" x="15" y="15"></rect>
 <rect fill="#92bb79" height="370" stroke="#183447" stroke-width="1" width="370" x="25" y="25"></rect>
 <rect fill="#abc49a" height="350" stroke="#183447" stroke-width="1" width="350" x="35" y="35"></rect>
@@ -2286,7 +2286,7 @@
 <li>Central habitat · start and bank food</li>
 <li>Four inner green lanes · between the central habitat and inner road · Stealth Check</li>
 <li>Inner road · three light gray lanes</li>
-<li>Median strip · officers and protected refuges</li>
+<li>Center island · officers and protected refuges</li>
 <li>Outer road · three light gray lanes</li>
 <li>
                     Four outer green lanes · outside the outer road and closest to the resource patches · Stealth Check
@@ -2296,7 +2296,7 @@
 </figure>
 <figure>
 <h4>Colonization · Reversed landscape</h4>
-<svg aria-label="Square Colonization board map showing edge habitats, four outer green lanes, three road lanes, median strip, three inner road lanes, four inner green lanes, and central habitat" role="img" viewbox="0 0 420 420">
+<svg aria-label="Square Colonization board map showing edge habitats, four outer green lanes, three road lanes, center island, three inner road lanes, four inner green lanes, and central habitat" role="img" viewbox="0 0 420 420">
 <rect fill="#396b48" height="390" stroke="#183447" stroke-width="1" width="390" x="15" y="15"></rect>
 <rect fill="#92bb79" height="370" stroke="#183447" stroke-width="1" width="370" x="25" y="25"></rect>
 <rect fill="#abc49a" height="350" stroke="#183447" stroke-width="1" width="350" x="35" y="35"></rect>
@@ -2336,7 +2336,7 @@
 <li>Central settlement habitat</li>
 <li>Four inner green lanes · between the central habitat and inner road · Stealth Check</li>
 <li>Inner road · three light gray lanes</li>
-<li>Median strip · officers and protected refuges</li>
+<li>Center island · officers and protected refuges</li>
 <li>Outer road · three light gray lanes</li>
 <li>Four outer green lanes · outside the outer road and closest to resource patches · Stealth Check</li>
 <li>Edge habitat · starting bases</li>
@@ -2383,7 +2383,7 @@
             </h4>
 <ul>
 <li>
-                Claim the most habitat plots. Each player begins with two plots; delivered food can be exchanged one-for-one for additional plots.
+                Claim the most habitat plots. Each player begins with one plot; delivered food can be exchanged one-for-one for additional plots.
               </li>
 <li>
                 Be the only player with animals remaining. Resolve the complete
@@ -2403,7 +2403,7 @@
               Colonization game begins: one animal, zero central plots and five new cards
               each. Old totals, predators and cards reset.
             </p>
-</section><section class="mode-sheet" id="book-colonization">
+<div class="opener-note" id="book-shared"><h3>Same Dispersal Capacity</h3><h4>How a round works</h4><p>Player 1 rolls once, then may play one Action card or skip. All animals move individually in cyclic player order, using that roll. Player 2 then rolls once and may play an Action card; all animals move again. Repeat until every surviving player has led a roll. Only then does the round end and flood durations advance. Officers retain their original end-of-round patrol. Stop early or stay in place if desired. Quick Sprint benefits the roller only.</p><p>Protection cards are played by the affected owner when their existing trigger occurs, including outside their own lead turn. Flood and Landslide block entry; Swim and Flight provide conditional ways to cross. Protection cards remain usable during another player’s lead turn when their trigger applies. Wildlife Bridge is available during movement. The shared mode keeps one champion per player; recruitment is disabled. The Classic food, habitat, traffic, predator and contest rules still apply. Claim habitat before your lead roll. Draw one replacement at the start of your lead turn if below five cards.</p><h4>Computer opponents</h4><p>Player 2 is computer-controlled by default. Settings allows other controllers. See Cards for the full deck.</p></div></section><section class="mode-sheet" id="book-colonization">
 <span class="book-eyebrow">02 · SETTLEMENT AND OPTIONAL OPENER</span>
 <h3>Habitat Colonization</h3>
 <p>
@@ -2428,7 +2428,7 @@
               Choose Classic and enable Colonization opener in Settings. The
               first arrival chooses the first Classic player. If only one player
               survives, that player starts; if none survive, Player 1 starts.
-              Then everyone begins fresh Classic with one animal, two habitat plots and
+              Then everyone begins fresh Classic with one animal, one habitat plot and
               five cards. The chosen order repeats each round.
             </p>
 <h4>
@@ -2560,10 +2560,10 @@
           </p>
 <h4>
 <span aria-hidden="true" class="book-mark"><svg viewbox="0 0 32 32">
-<path d="M16 3 20 12 30 16 20 20 16 30 12 20 3 16 12 12Z" fill="#9ddfba"></path></svg></span>Median and protected refuges
+<path d="M16 3 20 12 30 16 20 20 16 30 12 20 3 16 12 12Z" fill="#9ddfba"></path></svg></span>Center island and protected refuges
           </h4>
 <p>
-            The dark gray median needs no traffic check. Move along it in either
+            The dark gray center island needs no traffic check. Move along it in either
             direction or across it into a neighbouring lane. Two shield-marked
             refuges cannot be entered by officers. Animals cannot share them,
             and opponents may contest them.
@@ -2574,7 +2574,7 @@
           </h4>
 <p>
             After all players finish their turns, one shared roll moves all four
-            officers clockwise. They skip refuges; only ordinary median blocks
+            officers clockwise. They skip refuges; only ordinary center island blocks
             count as steps. Stopping on an officer, or having one stop on your
             animal, sends it home. Carried fruit returns to its original patch;
             stored food is unchanged and no revival cost is paid.
@@ -2655,7 +2655,7 @@
               steals food, it can use those steps to escape.
             </p>
 </div>
-</section></section><section class="book-panel" data-help-panel="cards"><section id="book-cards"><h3>Cards · 85 total · 21 types</h3><p>
+</section></section><section class="book-panel" data-help-panel="cards"><section id="book-cards"><h3>Cards · 85 total · 20 types</h3><p>
             Start with <strong>five cards</strong>. Draw at most
             <strong>one replacement at the start of each turn</strong>, only
             while below five. Never replenish immediately after playing. You may
@@ -2668,13 +2668,7 @@
           </p><h4 class="group-heading">Movement & Crossing</h4><div class="cards-grid"><section class="rule-card">
 <h4>
 <span aria-hidden="true" class="book-mark"><svg viewbox="0 0 32 32">
-<path d="M16 3 20 12 30 16 20 20 16 30 12 20 3 16 12 12Z" fill="#9ddfba"></path></svg></span>Extra Block ×10
-              </h4>
-<p>Add one step to your current movement.</p>
-</section><section class="rule-card">
-<h4>
-<span aria-hidden="true" class="book-mark"><svg viewbox="0 0 32 32">
-<path d="M16 3 20 12 30 16 20 20 16 30 12 20 3 16 12 12Z" fill="#9ddfba"></path></svg></span>Quick Sprint ×5
+<path d="M16 3 20 12 30 16 20 20 16 30 12 20 3 16 12 12Z" fill="#9ddfba"></path></svg></span>Quick Sprint ×15
               </h4>
 <p>Add two steps to your current movement.</p>
 </section><section class="rule-card"><h4>Wildlife Bridge ×2</h4><p>During your turn, cross one contiguous road directly from an adjacent land square to the first land square on the opposite side. No road traffic checks or movement points are required. Floods, predators and occupied landing squares block the crossing. Normal destination effects apply.
@@ -2696,7 +2690,7 @@
                 Before rolling or before ending your turn, place a predator on
                 any empty green block. You do not need to choose an opponent.
               </p>
-</section><section class="rule-card"><h4>House Construction ×5</h4><p>Action: construct a permanent 3 × 3 obstacle. Animals cannot enter or cross its nine squares. At seven houses, select an existing house and relocate it to a different eligible location. Cannot overlap roads, resources, homes, animals, predators, hazards or other houses.</p></section><section class="rule-card">
+</section><section class="rule-card"><h4>House Construction ×5</h4><p>Action: construct a permanent 3 × 3 obstacle. Animals cannot enter or cross its nine squares. At seven houses, select an existing house and relocate it to a different eligible location. Cannot overlap roads, resources, habitats, living animals, active floods, active landslides or other houses. Predators within the footprint are removed and returned to the predator supply. Construction removes any fertilizer effect beneath it.</p></section><section class="rule-card">
 <h4>
 <span aria-hidden="true" class="book-mark"><svg viewbox="0 0 32 32">
 <path d="M16 3 20 12 30 16 20 20 16 30 12 20 3 16 12 12Z" fill="#9ddfba"></path></svg></span>Flood ×5
@@ -2762,18 +2756,18 @@
                 After losing a competition roll, spend 1 stored food and reroll
                 before the push. Odd/even contests have no ties.
               </p>
-</section></div><h4 class="group-heading">Control & Habitat</h4><div class="cards-grid"><section class="rule-card"><h4>Territorial Display ×4</h4><p>Action: prevent other animals from initiating a contest against yours until the start of your next lead turn. You cannot initiate contests while protected.</p></section><section class="rule-card"><h4>Fertilizer ×2</h4><p>Action: permanently turn one empty non-road green/ground square into a refuge from normal Stealth Checks. Direct predators, floods and other hazards still apply.</p></section></div></section></section><section class="book-panel" data-help-panel="shared"><h3>Same Dispersal Capacity</h3><h3>How a round works</h3><p>Player 1 rolls once, then may play one Action card or skip. All animals move individually in cyclic player order, using that roll. Player 2 then rolls once and may play an Action card; all animals move again. Repeat until every surviving player has led a roll. Only then does the round end and flood durations advance. Officers retain their original end-of-round patrol. Stop early or stay in place if desired. Quick Sprint and Extra Block benefit the roller only.</p><p>Protection cards are played by the affected owner when their existing trigger occurs, including outside their own lead turn. Flood and Landslide block entry; Swim and Flight provide conditional ways to cross. Protection cards remain usable during another player’s lead turn when their trigger applies. Wildlife Bridge is available during movement. The shared mode keeps one champion per player; recruitment is disabled. The Classic food, habitat, traffic, predator and contest rules still apply. Claim habitat before your lead roll. Draw one replacement at the start of your lead turn if below five cards.</p><h3>Computer opponents</h3><p>Player 2 is computer-controlled by default. Settings allows other controllers. See Cards for the full deck.</p></section><section class="book-panel" data-help-panel="content"><section id="book-components"><h3>Game Content · physical box inventory</h3>
+</section></div><h4 class="group-heading">Control & Habitat</h4><div class="cards-grid"><section class="rule-card"><h4>Territorial Display ×4</h4><p>Action: prevent other animals from initiating a contest against yours until the start of your next lead turn. You cannot initiate contests while protected.</p></section><section class="rule-card"><h4>Fertilizer ×2</h4><p>Action: permanently turn one empty non-road green/ground square into a refuge from normal Stealth Checks. Direct predators, floods and other hazards still apply.</p></section></div></section></section><section class="book-panel" data-help-panel="content"><section id="book-components"><h3>Game Content · physical box inventory</h3>
 <p>Digital limits and suggested physical quantities are distinguished below. Modular road shapes and quantities are a prototype manufacturing proposal, not an existing physical inventory.</p>
 <div class="cards-grid">
-<section class="rule-card"><h4>85 cards · 21 types</h4><p>Five starting cards per player; one replacement per own turn when below five.</p></section>
+<section class="rule-card"><h4>85 cards · 20 types</h4><p>Five starting cards per player; one replacement per own turn when below five.</p></section>
 <section class="rule-card"><h4>40 harvest fruit tokens</h4><p>Default map: 24 resource patches (18 ordinary ×1 and 6 rich ×3 = 36 harvestable fruit). Four spare fruit. Use separate food reserve counters for starting food and banked food; 40 fruit alone does not cover both.</p></section>
 <section class="rule-card"><h4>24 playable animal figures</h4><p>Three per species: Rat, Squirrel, Raccoon, Rabbit, Capybara, Guinea Pig, plant-eating Beetle and Koala. Predators are separate non-player pieces. Rat and Raccoon are omnivores.</p></section>
-<section class="rule-card"><h4>64 habitat houses + 28 overflow markers</h4><p>Eight colored houses per species as proposed; 28 reusable neutral markers plus ownership labels allow one player to claim all 36 plots. No new scoring cap. Seven separate 3 × 3 house-obstacle pieces.</p></section>
-<section class="rule-card"><h4>16 modular road sections (proposal)</h4><p>Eight straight and eight corner sections for two three-lane rings; default terrain has 624 road squares. Custom map expansions may need additional pieces.</p></section>
-<section class="rule-card"><h4>1 median ring · 4 traffic enforcers</h4><p>104 median squares with two protected refuges in the default layout. Four median sections could replace the single ring in a modular physical set.</p></section>
+<section class="rule-card"><h4>64 habitat houses + 28 overflow markers</h4><p>Eight colored houses per species as proposed; 28 reusable neutral markers plus ownership labels allow one player to claim all 36 plots. No new scoring cap.</p></section>
+<section class="rule-card"><h4>7 house-obstacle pieces</h4><p>Each occupies a 3 × 3 area and permanently blocks animal movement until relocated. Separate from scoring houses; used by the five House Construction cards.</p></section><section class="rule-card"><h4>24 modular road pieces (proposal)</h4><p>Suggested 16 straight and 8 corner modules, with a 3 × 5 square footprint per straight module (three lanes wide, five squares long). Corner modules need compatible geometry and aligned connections. The physical layout requires prototyping; 24 modules do not reproduce every road square on the default digital board.</p></section>
+<section class="rule-card"><h4>1 center island · 4 traffic enforcers</h4><p>The center island separates the two road networks and contains two protected refuges. A physical modular edition may use detachable island sections.</p></section>
 <section class="rule-card"><h4>50 predator figures</h4><p>Suggested split: 13 foxes, 13 snakes, 12 coyotes, 12 cats. Total matches the existing active predator limit; exact physical species allocation is proposed.</p></section>
 <section class="rule-card"><h4>Other components</h4><p>One shared habitat board with 36 scoring plots, 5 flood overlays (3 × 3), 5 landslide overlays (1 × 3), 2 fertilizer markers, movement die, stealth die and sun/moon die. Provide spare hazard overlays if cards recycle before hazards expire.</p></section>
-</div></section></section><footer class="book-footer">Fragmented Habitat · v49 · Habitat edition<button class="btn primary" data-close="help-dialog">Let’s play</button></footer></main></div></dialog>
+</div></section></section><footer class="book-footer">Fragmented Habitat · v51 · Habitat edition<button class="btn primary" data-close="help-dialog">Let’s play</button></footer></main></div></dialog>
     <dialog id="view-dialog">
       <h2>Move around the landscape</h2>
       <p>
@@ -2883,7 +2877,7 @@
       <h2 id="reset-title">Start again?</h2>
       <p id="mode-warning" hidden></p>
       <p>
-        This clears all food, cards and positions. Each player restarts with 2 habitat plots, 3 starting food and 5 cards.
+        This clears all food, cards and positions. Each player restarts with 1 habitat plot, 3 starting food and 5 cards.
       </p>
       <div class="toolbar">
         <button id="confirm-reset" class="btn primary">Reset game</button
@@ -3034,12 +3028,6 @@
           "Koala",
         ];
         const CARDS = {
-          step: {
-            name: "Extra Block",
-            count: 10,
-            icon: "+1",
-            text: "Add one step to your current movement.",
-          },
           flood: {name: "Flood", count: 5, icon: "🌊", text: "Choose an animal-free 3 × 3 zone. Blocks all entry for two rounds; can cover resources."},
           bridge: {name: "Wildlife Bridge", count: 2, icon: "🌉", text: "Cross one adjacent road immediately, without movement cost or road traffic checks. Choose a safe opposite bank."},
           street: {
@@ -3080,7 +3068,7 @@
           },
           sprint: {
             name: "Quick Sprint",
-            count: 5,
+            count: 15,
             icon: "+2",
             text: "Add two steps to your movement this turn.",
           },
@@ -3095,7 +3083,7 @@
           display: {"name": "Territorial Display", "count": 4, "icon": "🛡", "text": "Action: prevent other animals from initiating a contest against yours until the start of your next lead turn. You cannot initiate contests while protected."},
           landslide: {"name": "Landslide", "count": 5, "icon": "⛰", "text": "Action: block a horizontal or vertical 1 × 3 strip for two rounds. The strip cannot contain an animal or home habitat."},
           burrow: {"name": "Burrowing", "count": 4, "icon": "🕳", "text": "Protection: before a Stealth Check in a predator danger zone, reduce the required checks to one. The remaining check can still fail."},
-          house: {name: "House Construction", count: 5, icon: "🏠", text: "Action: place a permanent 3 × 3 house obstacle on nine empty eligible squares. Animals cannot enter or cross it. Maximum 7 houses on the board. If the maximum already exists, choose one existing house and relocate it to a new legal location."},
+          house: {name: "House Construction", count: 5, icon: "🏠", text: "Action: build a permanent 3 × 3 impassable house on eligible ground. Never overlap habitats, living animals, roads, resources, other houses, active floods or landslides. Remove predators and fertilizer effects within its footprint. At seven houses, relocate one instead."},
           fertilizer: {"name": "Fertilizer", "count": 2, "icon": "🌱", "text": "Action: permanently turn one empty non-road green/ground square into a refuge from normal Stealth Checks. Direct predators, floods and other hazards still apply."},
           flight: {"name": "Flight", "count": 2, "icon": "🪽", "text": "Action: gain 3 movement points OR reserve one free flight across a continuous flood or landslide to a dry square. Protection: when moving and adjacent to a hazard, fly across it once. Flight cannot land in a hazard."},
           swim: {"name": "Swim", "count": 3, "icon": "🏊", "text": "Protection: during your current movement, enter, cross or end on flooded squares using normal movement points. Does not cross landslides or allow harvesting submerged resources."},
@@ -3227,7 +3215,7 @@
             );
             this.habitatPlots = Array(36).fill(null);
             if(this.mode!=="reverse") this.players.forEach((p) => {
-              for (let n = 0; n < 2; n++) {
+              for (let n = 0; n < 1; n++) {
                 const slot = this.habitatPlots.findIndex((v) => v === null);
                 if (slot >= 0) this.habitatPlots[slot] = p.id;
               }
@@ -3281,7 +3269,7 @@
             this.resourceCapacity = 24;
             this.resourceVisits = 0;
             this.log = [
-              this.mode==="reverse"?"No predators start on the board. Each player starts at the edge with three stored food, five cards and no central plots.":"No predators start on the board. Stop on green to roll Stealth. Each player starts with two habitat plots, three stored food and five cards.",
+              this.mode==="reverse"?"No predators start on the board. Each player starts at the edge with three stored food, five cards and no central plots.":"No predators start on the board. Stop on green to roll Stealth. Each player starts with one habitat plot, three stored food and five cards.",
             ];
             this.deck = Object.entries(CARDS).flatMap(([type, c]) =>
               Array(c.count).fill(type),
@@ -3298,7 +3286,7 @@
                 p.hand.push({ type: this.deck.pop(), availableRound: 1 }),
               );
             this.record(
-              this.mode==="reverse"?"Colonization: start at the outer edge with zero central plots. Reach the center to establish a plot.":"Each player starts with two habitat plots, three stored food and five cards. Delivered food can be exchanged one-for-one for additional plots. One food or one owned habitat plot revives a champion. Click the card icon beside your name to view cards.",
+              this.mode==="reverse"?"Colonization: start at the outer edge with zero central plots. Reach the center to establish a plot.":"Each player starts with one habitat plot, three stored food and five cards. Delivered food can be exchanged one-for-one for additional plots. One food or one owned habitat plot revives a champion. Click the card icon beside your name to view cards.",
             );
           }
           laneSize(r) {
@@ -3379,7 +3367,7 @@
             this.openerResult = reason;
             this.record(
               reason +
-                " Classic starts fresh: one animal, two habitat plots and five cards each.",
+                " Classic starts fresh: one animal, one habitat plot and five cards each.",
             );
             return true;
           }
@@ -4354,7 +4342,7 @@
               );
             if (type === "sprint")
               return owner === this.active && this.phase === "move";
-            if (type === "step") return this.phase === "move";
+            
             if(type==='flood')return owner===this.active && ['roll','move','turn-end'].includes(this.phase)&&this.floodTargets().length>0;
             if(type==='bridge')return owner===this.active && ['move'].includes(this.phase)&&this.bridgeTargets().length>0;
             if (type === "street") return this.phase === "traffic";
@@ -4380,8 +4368,8 @@
             this.record(
               `${this.players[owner].animal} used ${CARDS[c.type].name}.`,
             );
-            if (c.type === "step" || c.type === "sprint")
-              this.remaining += c.type === "step" ? 1 : 2;
+            if (c.type === "sprint")
+              this.remaining += 2;
             else if(c.type==='flood'||c.type==='bridge'){this.cardResume=this.phase;this.phase=c.type==='flood'?'flood-place':'bridge-cross';}
             else if (c.type === "block") {
               this.cardResume = this.phase;
@@ -5283,7 +5271,7 @@
               side: "#293e40",
               name: game.isRefuge(r, s)
                 ? "Protected refuge · officers skip this block · contests allowed"
-                : "Median strip · four traffic officers",
+                : "Center island · four traffic officers",
             };
           if (!globalThis.FHTile(r,s) && ROAD.has(r))
             return {
@@ -6462,7 +6450,7 @@
             game.beginClassicFromOpener();
             $("opener-result").textContent =
               game.openerResult +
-              " Everyone starts Classic with one animal, two habitat plots and five new cards. Turn order follows the first player clockwise through the player list.";
+              " Everyone starts Classic with one animal, one habitat plot and five new cards. Turn order follows the first player clockwise through the player list.";
             $("opener-dialog").showModal();
           }
           if (game.phase === "extinction") {
@@ -6916,7 +6904,7 @@
                 function setHelpPanel(panel){
           document.querySelectorAll('#help-dialog .book-tab').forEach(btn=>btn.classList.toggle('active', btn.dataset.helpTab===panel));
           document.querySelectorAll('#help-dialog .book-panel').forEach(sec=>sec.classList.toggle('active', sec.dataset.helpPanel===panel));
-          const box=document.querySelector('#help-dialog .book-scroll'); if(box) box.scrollTop=0; document.querySelectorAll('#help-dialog .book-tab').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.helpTab===panel)));
+          const box=document.querySelector('#help-dialog .book-scroll'); if(box) box.scrollTo({top:0,behavior:"instant"}); document.querySelectorAll('#help-dialog .book-tab').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.helpTab===panel)));
         }
         document.addEventListener('click', (ev)=>{
           const btn=ev.target.closest('#help-dialog .book-tab');
@@ -6925,7 +6913,7 @@
         });
 $("deck").onclick = () => openHand(game.active);
           $("help").onclick = () => {
-            setHelpPanel(game.shared?"shared":"overview");
+            setHelpPanel(game.shared?"modes":"overview");
           $("help-dialog").showModal();
           $("help-dialog").scrollTop = 0;
         };
@@ -7532,7 +7520,7 @@ $("deck").onclick = () => openHand(game.active);
           pitch: viewPitch,
           roll: viewRoll,
         });
-        const actionTypes = new Set(['step','sprint','flood','block','wildfire','odor','display','landslide','fertilizer','house']);
+        const actionTypes = new Set(['sprint','flood','block','wildfire','odor','display','landslide','fertilizer','house']);
         const cardClass = t => t==='odor'||t==='bridge'||t==='flight' ? 'Action / Protection' : actionTypes.has(t) ? 'Action' : 'Protection';
         const GP=Game.prototype;
         const original={roll:GP.roll,endTurn:GP.endTurn,finishRound:GP.finishRound,canCard:GP.canCard,useCard:GP.useCard,stop:GP.stop,readyToEnd:GP.readyToEnd};
@@ -7563,7 +7551,7 @@ $("deck").onclick = () => openHand(game.active);
             if(result===false){this.phase='shared-action';return false;}
             this.sharedUsed=true;
             
-            if(type==='step'||type==='sprint')this.sharedBonus=this.remaining-this.sharedRoll;
+            if(type==='sprint')this.sharedBonus=this.remaining-this.sharedRoll;
             if(this.phase==='move')this.phase='shared-action';
             else if(this.cardResume==='move')this.cardResume='shared-action';
             return result;
@@ -7584,7 +7572,7 @@ $("deck").onclick = () => openHand(game.active);
         function startShared(shared){autoPredators=false;proto.active=false;preservedDefaultGame=null;game=new Game({players:game.players.length,target:game.target,mode:'classic',capacity:game.capacity});game.shared=shared;game.sharedLeader=game.active;defaultResources=game.resourceSpaces.slice();defaultRich=new Set(game.goldenSpaces);applyPrototypeResources();if($('shared-dialog').open)$('shared-dialog').close();render();}
         $('shared-launch').onclick=$('shared-help').onclick=()=>$('shared-dialog').showModal();
         $('shared-start').onclick=()=>startShared(true);$('shared-classic').onclick=()=>startShared(false);
-        $('shared-rules').innerHTML=`<h3>How a round works</h3><p>Player 1 rolls once, then may play one Action card or skip. All animals move individually in cyclic player order, using that roll. Player 2 then rolls once and may play an Action card; all animals move again. Repeat until every surviving player has led a roll. Only then does the round end and flood durations advance. Officers retain their original end-of-round patrol. Stop early or stay in place if desired. Quick Sprint and Extra Block benefit the roller only.</p><p>Protection cards are played by the affected owner when their existing trigger occurs, including outside their own lead turn. Flood and Landslide block entry; Swim and Flight provide conditional ways to cross. Protection cards remain usable during another player’s lead turn when their trigger applies. Wildlife Bridge is available during movement. The shared mode keeps one champion per player; recruitment is disabled. The Classic food, habitat, traffic, predator and contest rules still apply. Claim habitat before your lead roll. Draw one replacement at the start of your lead turn if below five cards.</p><h3>Cards · 85 total</h3><p>Physical component quantities are listed under Components in the main ? rulebook.</p>${['Action','Protection','Action / Protection'].map(group=>`<h4>${group}</h4>${Object.entries(CARDS).filter(([k])=>cardClass(k)===group).map(([k,c])=>`<div class="rule-card"><strong>${c.icon} ${c.name} ×${c.count}</strong><p>${k==='block'?'Place a predator on an empty green square before movement.':c.text}</p></div>`).join('')}`).join('')}`;
+        $('shared-rules').innerHTML=`<h3>How a round works</h3><p>Player 1 rolls once, then may play one Action card or skip. All animals move individually in cyclic player order, using that roll. Player 2 then rolls once and may play an Action card; all animals move again. Repeat until every surviving player has led a roll. Only then does the round end and flood durations advance. Officers retain their original end-of-round patrol. Stop early or stay in place if desired. Quick Sprint benefits the roller only.</p><p>Protection cards are played by the affected owner when their existing trigger occurs, including outside their own lead turn. Flood and Landslide block entry; Swim and Flight provide conditional ways to cross. Protection cards remain usable during another player’s lead turn when their trigger applies. Wildlife Bridge is available during movement. The shared mode keeps one champion per player; recruitment is disabled. The Classic food, habitat, traffic, predator and contest rules still apply. Claim habitat before your lead roll. Draw one replacement at the start of your lead turn if below five cards.</p><h3>Cards · 85 total</h3><p>Physical component quantities are listed under Components in the main ? rulebook.</p>${['Action','Protection','Action / Protection'].map(group=>`<h4>${group}</h4>${Object.entries(CARDS).filter(([k])=>cardClass(k)===group).map(([k,c])=>`<div class="rule-card"><strong>${c.icon} ${c.name} ×${c.count}</strong><p>${k==='block'?'Place a predator on an empty green square before movement.':c.text}</p></div>`).join('')}`).join('')}`;
         // Local, rule-based computer opponent. No network or hidden information.
         const computerConfig = [false,true,false,false,false,false,false,false];
         let computerTimer = null, computerBusy = false;
@@ -7636,11 +7624,11 @@ $("deck").onclick = () => openHand(game.active);
           switch(phase){
           case 'roll': {if(g.mode==='reverse'&&!g.animals().length&&g.canSpawn())return g.spawn();const slot=g.habitatPlots.findIndex(v=>v===null);if(g.mode!=='reverse'&&slot>=0&&g.player.food>0)return g.claimPlot(slot);g.aiVisited=new Set();g.aiActionUsed=false;return g.roll();}
           case 'shared-action':
-            if(!g.sharedUsed){if(playComputerCard(g,owner,['sprint','step','flight']))return true;if(g.tokens.some(v=>v.owner!==owner&&!v.out&&v.r>0)&&playComputerCard(g,owner,['block','landslide','flood','house','fertilizer','display']))return true;}
+            if(!g.sharedUsed){if(playComputerCard(g,owner,['sprint','flight']))return true;if(g.tokens.some(v=>v.owner!==owner&&!v.out&&v.r>0)&&playComputerCard(g,owner,['block','landslide','flood','house','fertilizer','display']))return true;}
             return g.sharedBegin();
           case 'move': {
             if(g.aiMoveToken!==t?.id||g.steps===0){g.aiMoveToken=t?.id;g.aiVisited=new Set();}
-            if(!g.shared&&!g.aiActionUsed){let types=g.remaining<=2&&g.steps===0?['sprint','step','flight']:['sprint','step','flight'];if(g.tokens.some(v=>v.owner!==owner&&!v.out&&v.r>0))types.push('block','landslide','flood','house','fertilizer','display');if(playComputerCard(g,owner,types)){g.aiActionUsed=true;return true;}}
+            if(!g.shared&&!g.aiActionUsed){let types=g.remaining<=2&&g.steps===0?['sprint','flight']:['sprint','flight'];if(g.tokens.some(v=>v.owner!==owner&&!v.out&&v.r>0))types.push('block','landslide','flood','house','fertilizer','display');if(playComputerCard(g,owner,types)){g.aiActionUsed=true;return true;}}
             if(g.flightReady===g.selected&&g.flightTargets().length){g.phase='flight-cross';return true;}
             if(playComputerCard(g,owner,['bridge']))return true;
             if(g.rawNeighbours(t.r,t.s,t.owner).some(p=>{const h=g.floodAt(p.r,p.s);return h&&h.kind!=='landslide';})&&playComputerCard(g,owner,['swim']))return true;
@@ -7661,7 +7649,7 @@ $("deck").onclick = () => openHand(game.active);
           case 'odor-source': {const p=choose(g.odorSources(),p=>-targetScore(g,p,owner));return p?g.odorSelect(p.id):false;}
           case 'flood-place': {let p=choose(g.floodTargets(),p=>targetScore(g,p,owner));if(g.hazardKind==='landslide'&&!p){g.landslideVertical=!g.landslideVertical;p=choose(g.floodTargets(),p=>targetScore(g,p,owner));}return p?g.placeFlood(p.r,p.s):false;}
           case 'house-relocate-from': {const p=choose(g.houseSourceTargets(),p=>Math.abs(p.r-(t?.r||1)));return p?g.selectHouseSource(p.r,p.s):false;}
-          case 'house-place': {const p=choose(g.houseTargets(),p=>-Math.abs(p.r-(t?.r||1)));return p?g.placeHouse(p.r,p.s):false;}
+          case 'house-place': {const p=choose(g.houseTargets(),p=>g.houseFootprint(p.r,p.s).filter(q=>g.predatorAt(q.r,q.s)).length*3-Math.abs(p.r-(t?.r||1)));return p?g.placeHouse(p.r,p.s):false;}
           case 'fertilizer-place': {const p=choose(g.fertilizerTargets(),p=>-risk(g,p)-Math.abs(p.r-(t?.r||1)));return p?g.placeFertilizer(p.r,p.s):false;}
           case 'fight-retreat': return moveTo(g.retreatTargets(),g.retreat,pending);
           case 'flight-choice': return g.flightChoice(g.flightTargets().length>0);
@@ -7705,7 +7693,7 @@ $("deck").onclick = () => openHand(game.active);
           const a=squareCoordinate(r,s),out=[];
           for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
             const p=squarePosition(a.x+dx,a.z+dz),loc=key(p.r,p.s),type=globalThis.FHTile(p.r,p.s)?.type;
-            if(p.r>RESOURCE||(!globalThis.FHPrototype.active&&!p.r)|| (globalThis.FHPrototype.active?!['green','ground'].includes(type):!PREDATOR_LANES.includes(p.r))||this.roadAt(p.r,p.s)||this.isHome(p.r,p.s)||!validSafeTile(this,p)||this.tokens.some(t=>!t.out&&key(t.r,t.s)===loc)||this.houseCells.has(loc)||this.fertilized.has(loc))return [];
+            if(p.r>RESOURCE||(!globalThis.FHPrototype.active&&!p.r)|| (globalThis.FHPrototype.active?!['green','ground'].includes(type):!PREDATOR_LANES.includes(p.r))||this.roadAt(p.r,p.s)||this.isHome(p.r,p.s)||this.floodAt(p.r,p.s)||this.tokens.some(t=>!t.out&&key(t.r,t.s)===loc)||this.houseCells.has(loc))return [];
             out.push(p);
           }return out;
         };
@@ -7714,7 +7702,7 @@ $("deck").onclick = () => openHand(game.active);
         GP.rebuildHouseCells=function(){this.houseCells=new Set();for(const h of this.houses||[])for(const p of this.houseFootprintRaw(h.r,h.s))this.houseCells.add(key(p.r,p.s));};
         GP.houseFootprintRaw=function(r,s){if(!globalThis.FHPrototype.active && !r)return [];const a=squareCoordinate(r,s),out=[];for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const p=squarePosition(a.x+dx,a.z+dz);if(p.r>RESOURCE||(!globalThis.FHPrototype.active&&!p.r))return [];out.push(p);}return out;};
         GP.selectHouseSource=function(r,s){if(this.phase!=='house-relocate-from')return false;const idx=this.houses.findIndex(h=>h.r===r&&h.s===s);if(idx<0)return false;this.houseMoving=this.houses[idx];this.houses.splice(idx,1);this.rebuildHouseCells();this.phase='house-place';this.record('House selected. Choose a new 3 × 3 location for relocation.');return true;};
-        GP.placeHouse=function(r,s){if(this.phase!=='house-place')return false;const relocating=!!this.houseMoving;const cells=this.houseFootprint(r,s);if(cells.length!==9||(relocating&&this.houseMoving.r===r&&this.houseMoving.s===s))return false;this.houses.push({r,s,owner:this.active});this.rebuildHouseCells();this.phase=this.cardResume;this.cardResume=null;this.houseMoving=null;this.record(relocating?('House Construction relocated a 3 × 3 house obstacle ('+this.houses.length+'/7).'):('House Construction built a permanent 3 × 3 house obstacle ('+this.houses.length+'/7).'));return true;};
+        GP.placeHouse=function(r,s){if(this.phase!=='house-place')return false;const relocating=!!this.houseMoving;const cells=this.houseFootprint(r,s);if(cells.length!==9||(relocating&&this.houseMoving.r===r&&this.houseMoving.s===s))return false;const footprint=new Set(cells.map(p=>key(p.r,p.s)));const removed=this.predators.filter(p=>footprint.has(key(p.r,p.s))).length;this.predators=this.predators.filter(p=>!footprint.has(key(p.r,p.s)));for(const loc of footprint)this.fertilized.delete(loc);if(removed)this.record(`${removed} predator(s) displaced by construction and returned to the supply.`);this.houses.push({r,s,owner:this.active});this.rebuildHouseCells();this.phase=this.cardResume;this.cardResume=null;this.houseMoving=null;this.record(relocating?('House Construction relocated a 3 × 3 house obstacle ('+this.houses.length+'/7).'):('House Construction built a permanent 3 × 3 house obstacle ('+this.houses.length+'/7).'));return true;};
         const baseRawNeighbours=GP.rawNeighbours;GP.rawNeighbours=function(...args){return baseRawNeighbours.apply(this,args).filter(p=>!this.houseCells?.has(key(p.r,p.s)));};
         const baseGreenPlacements=GP.greenPlacements;GP.greenPlacements=function(...args){return baseGreenPlacements.apply(this,args).filter(p=>!this.houseCells?.has(key(p.r,p.s)));};
         const baseOdorTargets=GP.odorTargets;GP.odorTargets=function(...args){return baseOdorTargets.apply(this,args).filter(p=>!this.houseCells?.has(key(p.r,p.s)));};
@@ -7963,43 +7951,37 @@ $("deck").onclick = () => openHand(game.active);
             return ['birdhouse','leaf','acorn','flower','pod','mushroom'][owner%6];
           }
           function house3(style,x,z,size=.37,owner=0){
-            const c=homeColorByOwner[owner%homeColorByOwner.length], y=.065, s=size*2.65;
-            box('#5a7a56',x,.034,z,size*.86,.024,size*.86);
-            if(style==='birdhouse'){
-              box('#d6a36d',x,y+.09*(s/.37),z,s*.34,s*.24,s*.28);
-              piece('cone','#c77a4e',x,y+.24*(s/.37),z,s*.28,s*.18,s*.28,0,Math.PI/4);
-              ball('#47382e',x,y+.10*(s/.37),z+s*.10,s*.05);
-              piece('cyl','#8e6138',x,y+.03*(s/.37),z-s*.17,s*.04,s*.1,s*.04);
-              piece('cyl',c,x,y+.01*(s/.37),z,s*.09,s*.03,s*.09);
-            } else if(style==='leaf'){
-              piece('cyl','#9f714b',x,y+.06*(s/.37),z,s*.18,s*.16,s*.18);
-              ball('#87bf63',x,y+.18*(s/.37),z,s*.22,s*.1,s*.32,0,0,.6);
-              ball('#4b6d3b',x,y+.11*(s/.37),z+s*.095,s*.085,s*.12,s*.035);
-              ball('#b5df79',x-s*.045,y+.22*(s/.37),z,s*.19,s*.065,s*.24,0,0,.5);
-              piece('cyl',c,x,y+.01*(s/.37),z,s*.08,s*.03,s*.08);
-            } else if(style==='acorn'){
-              ball('#af7442',x,y+.11*(s/.37),z,s*.22,s*.25,s*.22);
-              ball('#79512f',x,y+.225*(s/.37),z,s*.28,s*.14,s*.28);
-              piece('cyl','#79512f',x,y+.31*(s/.37),z,s*.045,s*.09,s*.045);
-              ball('#493323',x,y+.10*(s/.37),z+s*.105,s*.085,s*.12,s*.035);
-              piece('cyl',c,x,y+.01*(s/.37),z,s*.08,s*.03,s*.08);
-            } else if(style==='flower'){
-              piece('cyl','#8c6848',x,y+.06*(s/.37),z,s*.15,s*.12,s*.15);
-              box('#f4e6c6',x,y+.16*(s/.37),z,s*.28,s*.18,s*.24);
-              piece('cone','#d9717c',x,y+.29*(s/.37),z,s*.26,s*.12,s*.26,0,Math.PI/4);
-              for(const a of [-.08,.08]) ball('#ffd96c',x+a*s,y+.33*(s/.37),z,s*.06);
-              piece('cyl',c,x,y+.01*(s/.37),z,s*.08,s*.03,s*.08);
-            } else if(style==='pod'){
-              ball('#9ad36f',x,y+.15*(s/.37),z,s*.25,s*.18,s*.2);
-              ball('#6ba855',x,y+.22*(s/.37),z,s*.18,s*.1,s*.22);
-              piece('cyl','#70513a',x,y+.08*(s/.37),z+s*.15,s*.04,s*.08,s*.04);
-              piece('cyl',c,x,y+.01*(s/.37),z,s*.08,s*.03,s*.08);
-            } else {
-              piece('cyl','#efe3d0',x,y+.08*(s/.37),z,s*.16,s*.14,s*.16);
-              ball('#e07b72',x,y+.22*(s/.37),z,s*.26,s*.12,s*.26);
-              ball('#f4e8d7',x,y+.18*(s/.37),z+s*.06,s*.05);
-              piece('cyl',c,x,y+.01*(s/.37),z,s*.08,s*.03,s*.08);
+            const u=size, y=.059, c=homeColorByOwner[owner%homeColorByOwner.length];
+            const B=(col,dx,dy,dz,w,h,d,rot=0)=>box(col,x+dx*u,y+dy*u,z+dz*u,w*u,h*u,d*u,rot);
+            const E=(col,dx,dy,dz,w,h,d,rx=0,ry=0,rz=0)=>ball(col,x+dx*u,y+dy*u,z+dz*u,w*u,h*u,d*u,rx,ry,rz);
+            const P=(kind,col,dx,dy,dz,w,h,d,rx=0,ry=0,rz=0)=>piece(kind,col,x+dx*u,y+dy*u,z+dz*u,w*u,h*u,d*u,rx,ry,rz);
+            B('#52794e',0,.035,0,.88,.07,.88);
+            if(style==='acorn'){
+              E('#bc8149',0,.40,0,.64,.68,.63);
+              E('#775033',0,.68,0,.80,.32,.80);
+              P('cyl','#694528',0,.87,0,.12,.19,.12,0,0,.15);
+              E('#493123',0,.29,.30,.24,.34,.075);
+              E('#ebc480',0,.30,.334,.17,.25,.035);
+              E('#60452d',.052,.29,.356,.035,.035,.035);
+            }else if(style==='leaf'||style==='pod'){
+              E('#b88b59',0,.32,0,.68,.57,.62);
+              E('#558c43',0,.57,0,.85,.32,.81);
+              E('#9ccd68',-.13,.68,0,.48,.16,.58,0,0,.25);
+              E('#80b854',.13,.67,0,.47,.16,.55,0,0,-.25);
+              E('#4e3929',0,.27,.298,.24,.32,.07);
+              E('#e4ba7e',0,.26,.33,.17,.23,.04);
+            }else if(style==='mushroom'||style==='flower'){
+              P('cyl','#f0dfbf',0,.31,0,.57,.49,.57);
+              E(style==='flower'?'#dc8493':'#b65d4d',0,.61,0,.86,.36,.86);
+              for(const [dx,dz] of [[-.19,.17],[.19,.13],[0,-.20]])E('#fff0ca',dx,.735,dz,.13,.055,.13);
+              E('#624737',0,.26,.283,.22,.30,.065);
+            }else{
+              B('#d8aa73',0,.35,0,.59,.56,.57);
+              P('cone','#b36748',0,.69,0,.89,.34,.89,0,Math.PI/4);
+              E('#49372a',0,.42,.29,.22,.22,.05);
+              B('#f1d6a2',0,.18,.31,.32,.08,.12);
             }
+            B(c,0,.075,.37,.38,.06,.08);
           }
           function animal(kind,x,z,k,cargo=0,owner=null,facing=0,predator=false){
             const [fur,belly]=palette[kind]||palette.rat;const y=.025;const cs=Math.cos(facing),sn=Math.sin(facing);
@@ -8044,7 +8026,7 @@ $("deck").onclick = () => openHand(game.active);
           function plot(x,z,i,width){
             const owner=game.habitatPlots[i];
             box(owner===null?'#477b59':COLORS[owner],x,.036,z,width*.94,.045,width*.94);
-            if(owner!==null) house3(houseStyle(owner),x,z,width*.9,owner);
+            if(owner!==null) house3(houseStyle(owner),x,z,width*.96,owner);
           }
           function rebuild(){
             for(const m of meshes){world.remove(m);m.dispose();}meshes.length=0;

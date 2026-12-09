@@ -2067,7 +2067,7 @@
         </div>
 
         <footer>
-          VERSION 45 · WEBGL / SVG<br /><button class="btn" id="history" hidden>Recent events</button>
+          VERSION 46 · WEBGL / SVG<br /><button class="btn" id="history" hidden>Recent events</button>
         </footer><div id="shared-launch-wrap"><button id="shared-launch">Same Dispersal Capacity</button><button id="shared-help" aria-label="Same Dispersal Capacity rulebook">?</button></div>
       </aside>
       <section class="stage" aria-label="Square game board">
@@ -7228,7 +7228,7 @@
           board();
         };
         $("zoom-in").onclick = () => {
-          zoom = Math.min(1.6, zoom + 0.1);
+          zoom = Math.min(4, zoom + 0.1);
           board();
         };
         $("zoom-out").onclick = () => {
@@ -7311,7 +7311,7 @@
             if (previousPinch)
               zoom = Math.max(
                 0.55,
-                Math.min(1.6, (zoom * dist) / previousPinch),
+                Math.min(4, (zoom * dist) / previousPinch),
               );
             previousPinch = dist;
           } else if (moveMode || last.handle) {
@@ -7350,7 +7350,7 @@
             else
               zoom = Math.max(
                 0.55,
-                Math.min(1.6, zoom * Math.exp(-e.deltaY * 0.003)),
+                Math.min(4, zoom * Math.exp(-e.deltaY * 0.003)),
               );
             queueCameraBoard();
           },
@@ -8009,6 +8009,11 @@
         // Track actual displacement in world coordinates, independently of camera,
         // food, turn phase and rendering mode. Model nose is local +Z.
         const facingRecords=new WeakMap();
+        function centralDisplayOffset(t){
+          const peers=game.tokens.filter(v=>!v.out&&v.r===0);
+          const i=peers.indexOf(t), row=Math.floor(i/4), count=Math.min(4,peers.length-row*4);
+          return {x:((i%4)-(count-1)/2)*.46,z:.45+row*.5};
+        }
         function initialFacing(t,here){
           let target;
           if(game.mode==='reverse') target={x:0,z:0};
@@ -8022,9 +8027,9 @@
               if(d>1e-10&&d<best){best=d;target=pos;}
             }
           }else{
-            const sectors=game.resourceSpaces||[];
-            const sector=sectors[Math.floor(t.owner*sectors.length/game.players.length)]??0;
-            target=centre(RESOURCE,sector);
+            // At the common Classic home, face out from the actual figurine position.
+            const p=t.r===0?centralDisplayOffset(t):here;
+            return Math.atan2(p.x,p.z);
           }
           if(!target)target={x:here.x,z:here.z+1};
           return Math.atan2(target.x-here.x,target.z-here.z);
@@ -8032,10 +8037,10 @@
         function updateAnimalFacing(){
           for(const t of game.tokens){
             if(t.out)continue;
-            const here=centre(t.r,t.s),old=facingRecords.get(t);
+            const logical=centre(t.r,t.s), offset=t.r===0&&!globalThis.FHPrototype.active?centralDisplayOffset(t):{x:0,z:0}, here={x:logical.x+offset.x,z:logical.z+offset.z},old=facingRecords.get(t);
             let yaw=old?old.yaw:initialFacing(t,here);
-            if(old){const dx=here.x-old.x,dz=here.z-old.z;if(dx*dx+dz*dz>1e-10)yaw=Math.atan2(dx,dz);}
-            facingRecords.set(t,{x:here.x,z:here.z,yaw});
+            if(old&&(old.r!==t.r||old.s!==t.s)){const dx=here.x-old.x,dz=here.z-old.z;if(dx*dx+dz*dz>1e-10)yaw=Math.atan2(dx,dz);}
+            facingRecords.set(t,{x:here.x,z:here.z,r:t.r,s:t.s,yaw});
           }
         }
         function board(){
@@ -8122,40 +8127,42 @@
             return ['birdhouse','leaf','acorn','flower','pod','mushroom'][owner%6];
           }
           function house3(style,x,z,size=.37,owner=0){
-            const c=homeColorByOwner[owner%homeColorByOwner.length], y=.05, s=size;
-            box('#5a7a56',x,.034,z,s*.86,.024,s*.86);
+            const c=homeColorByOwner[owner%homeColorByOwner.length], y=.065, s=size*2.65;
+            box('#5a7a56',x,.034,z,size*.86,.024,size*.86);
             if(style==='birdhouse'){
-              box('#d6a36d',x,y+.09,z,s*.34,s*.24,s*.28);
-              piece('cone','#c77a4e',x,y+.24,z,s*.28,s*.18,s*.28,0,Math.PI/4);
-              ball('#47382e',x,y+.10,z+s*.10,s*.05);
-              piece('cyl','#8e6138',x,y+.03,z-s*.17,s*.04,s*.1,s*.04);
-              piece('cyl',c,x,y+.01,z,s*.09,s*.03,s*.09);
+              box('#d6a36d',x,y+.09*(s/.37),z,s*.34,s*.24,s*.28);
+              piece('cone','#c77a4e',x,y+.24*(s/.37),z,s*.28,s*.18,s*.28,0,Math.PI/4);
+              ball('#47382e',x,y+.10*(s/.37),z+s*.10,s*.05);
+              piece('cyl','#8e6138',x,y+.03*(s/.37),z-s*.17,s*.04,s*.1,s*.04);
+              piece('cyl',c,x,y+.01*(s/.37),z,s*.09,s*.03,s*.09);
             } else if(style==='leaf'){
-              piece('cyl','#9f714b',x,y+.06,z,s*.18,s*.16,s*.18);
-              ball('#87bf63',x,y+.18,z,s*.22,s*.1,s*.32,0,0,.6);
-              ball('#4b6d3b',x,y+.11,z+s*.07,s*.04);
-              piece('cyl',c,x,y+.01,z,s*.08,s*.03,s*.08);
+              piece('cyl','#9f714b',x,y+.06*(s/.37),z,s*.18,s*.16,s*.18);
+              ball('#87bf63',x,y+.18*(s/.37),z,s*.22,s*.1,s*.32,0,0,.6);
+              ball('#4b6d3b',x,y+.11*(s/.37),z+s*.095,s*.085,s*.12,s*.035);
+              ball('#b5df79',x-s*.045,y+.22*(s/.37),z,s*.19,s*.065,s*.24,0,0,.5);
+              piece('cyl',c,x,y+.01*(s/.37),z,s*.08,s*.03,s*.08);
             } else if(style==='acorn'){
-              ball('#af7442',x,y+.11,z,s*.22,s*.25,s*.22);
-              piece('cone','#6f4c2e',x,y+.28,z,s*.2,s*.16,s*.2);
-              piece('cyl','#5b4029',x,y+.11,z+s*.16,s*.04,s*.08,s*.04);
-              piece('cyl',c,x,y+.01,z,s*.08,s*.03,s*.08);
+              ball('#af7442',x,y+.11*(s/.37),z,s*.22,s*.25,s*.22);
+              ball('#79512f',x,y+.225*(s/.37),z,s*.28,s*.14,s*.28);
+              piece('cyl','#79512f',x,y+.31*(s/.37),z,s*.045,s*.09,s*.045);
+              ball('#493323',x,y+.10*(s/.37),z+s*.105,s*.085,s*.12,s*.035);
+              piece('cyl',c,x,y+.01*(s/.37),z,s*.08,s*.03,s*.08);
             } else if(style==='flower'){
-              piece('cyl','#8c6848',x,y+.06,z,s*.15,s*.12,s*.15);
-              box('#f4e6c6',x,y+.16,z,s*.28,s*.18,s*.24);
-              piece('cone','#d9717c',x,y+.29,z,s*.26,s*.12,s*.26,0,Math.PI/4);
-              for(const a of [-.08,.08]) ball('#ffd96c',x+a*s,y+.33,z,s*.06);
-              piece('cyl',c,x,y+.01,z,s*.08,s*.03,s*.08);
+              piece('cyl','#8c6848',x,y+.06*(s/.37),z,s*.15,s*.12,s*.15);
+              box('#f4e6c6',x,y+.16*(s/.37),z,s*.28,s*.18,s*.24);
+              piece('cone','#d9717c',x,y+.29*(s/.37),z,s*.26,s*.12,s*.26,0,Math.PI/4);
+              for(const a of [-.08,.08]) ball('#ffd96c',x+a*s,y+.33*(s/.37),z,s*.06);
+              piece('cyl',c,x,y+.01*(s/.37),z,s*.08,s*.03,s*.08);
             } else if(style==='pod'){
-              ball('#9ad36f',x,y+.15,z,s*.25,s*.18,s*.2);
-              ball('#6ba855',x,y+.22,z,s*.18,s*.1,s*.22);
-              piece('cyl','#70513a',x,y+.08,z+s*.15,s*.04,s*.08,s*.04);
-              piece('cyl',c,x,y+.01,z,s*.08,s*.03,s*.08);
+              ball('#9ad36f',x,y+.15*(s/.37),z,s*.25,s*.18,s*.2);
+              ball('#6ba855',x,y+.22*(s/.37),z,s*.18,s*.1,s*.22);
+              piece('cyl','#70513a',x,y+.08*(s/.37),z+s*.15,s*.04,s*.08,s*.04);
+              piece('cyl',c,x,y+.01*(s/.37),z,s*.08,s*.03,s*.08);
             } else {
-              piece('cyl','#efe3d0',x,y+.08,z,s*.16,s*.14,s*.16);
-              ball('#e07b72',x,y+.22,z,s*.26,s*.12,s*.26);
-              ball('#f4e8d7',x,y+.18,z+s*.06,s*.05);
-              piece('cyl',c,x,y+.01,z,s*.08,s*.03,s*.08);
+              piece('cyl','#efe3d0',x,y+.08*(s/.37),z,s*.16,s*.14,s*.16);
+              ball('#e07b72',x,y+.22*(s/.37),z,s*.26,s*.12,s*.26);
+              ball('#f4e8d7',x,y+.18*(s/.37),z+s*.06,s*.05);
+              piece('cyl',c,x,y+.01*(s/.37),z,s*.08,s*.03,s*.08);
             }
           }
           function animal(kind,x,z,k,cargo=0,owner=null,facing=0,predator=false){
@@ -8238,7 +8245,7 @@
             if(!custom)for(const officer of game.officers){const p=centre(officer.r,officer.s);piece('cyl','#326c9b',p.x,.12,p.z,.12,.24,.12);ball('#e4b590',p.x,.29,p.z,.13);piece('cyl','#284c73',p.x,.36,p.z,.16,.055,.16);}
             for(const pred of game.predators.filter(p=>p.on&&p.placed)){const p=centre(pred.r,pred.s);animal(pred.kind,p.x,p.z,.75,0,null,predatorFacing(pred),true);}
             const grouped=new Map();for(const t of game.tokens.filter(t=>!t.out)){const loc=key(t.r,t.s);const arr=grouped.get(loc)||[];arr.push(t);grouped.set(loc,arr);}
-            for(const arr of grouped.values())arr.forEach((t,i)=>{const p=centre(t.r,t.s),home=t.r===0&&!custom;const dx=home?((i%4)-1.5)*.46:arr.length>1?(i-(arr.length-1)/2)*.15:0;const dz=home?.45+Math.floor(i/4)*.5:0;animal(game.players[t.owner].animal.toLowerCase(),p.x+dx,p.z+dz,home?1.05:.85,t.cargo,t.owner,animalFacing(t));});
+            for(const arr of grouped.values())arr.forEach((t,i)=>{const p=centre(t.r,t.s),home=t.r===0&&!custom;const offset=home?centralDisplayOffset(t):{x:arr.length>1?(i-(arr.length-1)/2)*.15:0,z:0};const dx=offset.x,dz=offset.z;animal(game.players[t.owner].animal.toLowerCase(),p.x+dx,p.z+dz,home?1.05:.85,t.cargo,t.owner,animalFacing(t));});
             for(const [kind,items] of Object.entries(batches)){const m=new T.InstancedMesh(geometries[kind],mat,items.length);items.forEach(([matrix,c],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,c);});m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;world.add(m);meshes.push(m);}
           }
           function draw(){
@@ -8268,7 +8275,7 @@
             threeChoose(p.r,p.s);
           });
           for(const [ev,fn] of [['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',up]])canvas.addEventListener(ev,fn);
-          canvas.addEventListener('wheel',e=>{e.preventDefault();if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&!e.ctrlKey)angle-=e.deltaX*.15;else zoom=Math.max(.55,Math.min(1.6,zoom*Math.exp(-e.deltaY*.003)));queueCameraBoard();},{passive:false});
+          canvas.addEventListener('wheel',e=>{e.preventDefault();if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&!e.ctrlKey)angle-=e.deltaX*.15;else zoom=Math.max(.55,Math.min(4,zoom*Math.exp(-e.deltaY*.003)));queueCameraBoard();},{passive:false});
           canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();setGraphics(false);});
           return {canvas,draw};
         }

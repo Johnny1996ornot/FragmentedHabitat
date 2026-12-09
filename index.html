@@ -369,7 +369,7 @@
       .board.panning .tile {
         cursor: move;
       }
-      @keyframes floodPulse {50% {filter:drop-shadow(0 0 6px #5ee0ff);opacity:.72;}}
+      @keyframes floodPulse {50% {opacity:.82;}}
       .flood-water {animation:floodPulse 1.8s ease-in-out infinite;pointer-events:none;}
       .tile > :not(.tile-top) {
         pointer-events: none;
@@ -2065,10 +2065,8 @@
         </div>
 
         <footer>
-          VERSION 37 · HUMAN VS COMPUTER<br /><button class="btn" id="history">
-            Recent events
-          </button>
-        </footer>
+          VERSION 40 · BOARD UPDATE<br /><button class="btn" id="history" hidden>Recent events</button>
+        </footer><div id="shared-launch-wrap"><button id="shared-launch">Same Dispersal Capacity</button><button id="shared-help" aria-label="Same Dispersal Capacity rulebook">?</button></div>
       </aside>
       <section class="stage" aria-label="Square game board">
         <section class="panel top-players" aria-label="Player information">
@@ -2422,7 +2420,7 @@
             </h4>
             <p>
               If no animals remain, nobody wins Classic. A fresh full
-              Colonization game begins: one animal, two habitat plots and four new cards
+              Colonization game begins: one animal, zero central plots and four new cards
               each. Old totals, predators and cards reset.
             </p>
           </section>
@@ -2444,12 +2442,11 @@
               >Settlement and recruitment
             </h4>
             <p>
-              The player with the most claimed habitat plots wins. The shared central habitat contains 36 claimable plots. Reaching the center establishes a plot; delivered food can be exchanged for further plots. Settlers cannot be targeted or pushed and
+              Start with zero central plots. Each successful arrival establishes one plot. The first player with six settlers wins; otherwise the most settlers wins when carrying capacity is reached or competition ends. Settlers cannot be targeted or pushed and
               count as surviving animals. Before rolling, recruit at your edge
               habitat for free, with at most three travelling animals at once.
               If you have no travelling animals but are still in the game,
-              recruit one to take your turn. Food collected during play can pay
-              revival costs.
+              recruit one to take your turn. Revival may consume an established habitat plot or use an eligible protection card.
             </p>
             <h4>
               <span class="book-mark" aria-hidden="true"
@@ -3106,7 +3103,7 @@
         Habitat Colonization.
       </p>
       <p>
-        Each player starts a new population with one animal, two habitat plots, and starting cards at an edge habitat. Guide animals toward the central habitat and compete to claim its 36 plots.
+        Each player starts a new population at the edge with one animal, zero central habitat plots, and starting cards at an edge habitat. Guide animals toward the central habitat and compete to claim its 36 plots.
       </p>
       <button class="btn primary" data-close="extinction-dialog">
         Continue to Colonization
@@ -3158,14 +3155,13 @@
       #prototype-grid .road-mark{stroke-linecap:round;stroke-linejoin:round}
       @media(max-width:750px){.prototype-layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.prototype-controls{max-height:210px;display:grid;grid-template-columns:1fr 1fr}.prototype-controls small{grid-column:1/-1}}
     </style>
-    <style>#shared-launch-wrap{position:fixed;left:12px;bottom:60px;z-index:29;display:flex;gap:5px;align-items:center}#shared-launch,#shared-help{background:#b6e2b7;color:#102c25;border:0;border-radius:9px;padding:10px;font-weight:800}#shared-help{border-radius:50%}#shared-dialog{width:min(760px,95vw)}#shared-dialog .rule-card{margin:8px 0} @media(max-width:800px){#shared-launch-wrap{bottom:47px}#shared-launch,#shared-help{padding:5px;font-size:9px}}</style>
-    <div id="shared-launch-wrap"><button id="shared-launch">Same Dispersal Capacity</button><button id="shared-help" aria-label="Same Dispersal Capacity rulebook">?</button></div>
+    <style>#shared-launch-wrap{position:static;margin-top:8px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}#shared-launch,#shared-help{background:#b6e2b7;color:#102c25;border:0;border-radius:9px;padding:10px;font-weight:800}#shared-help{border-radius:50%}#shared-dialog{width:min(760px,95vw)}#shared-dialog .rule-card{margin:8px 0} @media(max-width:800px){#shared-launch-wrap{bottom:47px}#shared-launch,#shared-help{padding:5px;font-size:9px}}</style>
     <dialog id="shared-dialog"><div class="help-heading"><h2>Same Dispersal Capacity</h2><button class="btn" data-close="shared-dialog">Close ✕</button></div><p>Alternative mode · same board and deck, different turn structure.</p><div id="shared-rules"></div><div class="actions"><button class="btn primary" id="shared-start">Start new shared game</button><button class="btn" id="shared-classic">Return to Classic</button></div><p>Starting a mode creates a new game on the default board. The ? button opens these rules without changing the game.</p></dialog>
     <button id="prototype-launch" type="button">⚒ PROTOTYPE</button>
     <dialog id="prototype-dialog" aria-label="Prototype board builder">
       <div class="prototype-header"><div><strong>⚒ PROTOTYPE — Blank square board builder</strong><p>Paint on the light-green board, then deploy to replace the default layout.</p></div><button class="btn" id="prototype-close">Close ✕</button></div>
       <div class="prototype-layout"><div id="prototype-grid-wrap"><svg id="prototype-grid" viewBox="-21.5 -21.5 43 43" role="img" aria-label="Editable square game board"></svg></div>
-      <div class="prototype-controls">
+      <div class="prototype-controls"><div class="prototype-action-grid"><button id="preset-parallel">Map A · Parallel highways (4 lanes)</button><button id="preset-crossroads">Map B · Crossroads</button></div>
         <div class="proto-player-controls">
           <label>Players <select id="prototype-player-count" aria-label="Number of players">
             <option value="auto">Automatic — count assigned habitats</option>
@@ -3185,7 +3181,7 @@
         <div class="prototype-tool-grid" role="group" aria-label="Paint tools">
           <button class="prototype-tool selected" data-brush="road" title="Place connected 3×3 road blocks: extend from any road block up, down, left or right"><span>🛣️</span>Connected road</button>
           <button class="prototype-tool" data-brush="road-single"><span>➕</span>Road branch</button>
-          <button class="prototype-tool" data-brush="home"><span>🏡</span>Habitat</button>
+          <button class="prototype-tool" data-brush="home"><span>🏡</span>Individual habitat</button><button class="prototype-tool" data-brush="shared-home"><span>🌳</span>Whole habitat (11×11)</button>
           <button class="prototype-tool" data-brush="food"><span>🍎</span>Food</button>
           <button class="prototype-tool" data-brush="rich"><span>🌽</span>Rich food</button>
           <button class="prototype-tool" data-brush="tree"><span>🌳</span>Trees</button>
@@ -3193,7 +3189,7 @@
           <button class="prototype-tool" data-brush="roundabout"><span>🔄</span>Roundabout</button>
           <button class="prototype-tool" data-brush="erase"><span>🧽</span>Erase</button>
         </div>
-        <div class="prototype-action-grid"><button id="preset-parallel">Map A · Parallel highways (4 lanes)</button><button id="preset-crossroads">Map B · Crossroads</button></div><div class="prototype-action-grid"><button id="prototype-clear">New blank board</button><button id="prototype-undo">Undo</button><button id="prototype-redo">Redo</button><button id="prototype-save">Save layout</button><button id="prototype-load">Load layout</button><button id="prototype-preview">Preview</button></div>
+        <div class="prototype-action-grid"><button id="prototype-clear">New blank board</button><button id="prototype-undo">Undo</button><button id="prototype-redo">Redo</button><button id="prototype-save">Save layout</button><button id="prototype-load">Load layout</button><button id="prototype-preview">Preview</button></div>
         <input type="file" id="prototype-file" accept="application/json,.json" hidden>
         <button class="primary" id="prototype-deploy">Deploy custom board</button><button id="prototype-default">Restore default board</button>
         <small id="prototype-message" role="status">Click anywhere for an independent 3×3 road. Drag to extend a road in real time. Branch, intersect or connect roads. Only selected edge squares are filled.</small>
@@ -3428,7 +3424,7 @@
               }),
             );
             this.habitatPlots = Array(36).fill(null);
-            this.players.forEach((p) => {
+            if(this.mode!=="reverse") this.players.forEach((p) => {
               for (let n = 0; n < 2; n++) {
                 const slot = this.habitatPlots.findIndex((v) => v === null);
                 if (slot >= 0) this.habitatPlots[slot] = p.id;
@@ -3439,8 +3435,8 @@
               id: p.id + 1,
               owner: p.id,
               number: 1,
-              r: 0,
-              s: 0,
+              r: this.mode === "reverse" ? RESOURCE : 0,
+              s: this.mode === "reverse" ? this.homeSector(p.id) : 0,
               cargo: 0,
               sourcePatch: null,
               loaded: false,
@@ -3483,7 +3479,7 @@
             this.resourceCapacity = 24;
             this.resourceVisits = 0;
             this.log = [
-              "No predators start on the board. Stop on green to roll Stealth. Each player starts with two habitat plots and four cards.",
+              this.mode==="reverse"?"No predators start on the board. Each player starts at the edge with four cards and no central plots.":"No predators start on the board. Stop on green to roll Stealth. Each player starts with two habitat plots and four cards.",
             ];
             this.deck = Object.entries(CARDS).flatMap(([type, c]) =>
               Array(c.count).fill(type),
@@ -3500,7 +3496,7 @@
                 p.hand.push({ type: this.deck.pop(), availableRound: 1 }),
               );
             this.record(
-              "Each player starts with two habitat plots and no food. Delivered food can be exchanged one-for-one for additional plots. Click the card icon beside your name to view cards.",
+              this.mode==="reverse"?"Colonization: start at the outer edge with zero central plots. Reach the center to establish a plot.":"Each player starts with two habitat plots and no food. Delivered food can be exchanged one-for-one for additional plots. Click the card icon beside your name to view cards.",
             );
           }
           laneSize(r) {
@@ -3550,7 +3546,7 @@
             Object.assign(this, next);
             this.previousExtinction = previous;
             this.record(
-              "Local extinction occurred in the original habitat. A new population starts Habitat Colonization: one animal, two habitat plots and four starting cards per player.",
+              "Local extinction occurred in the original habitat. A new population starts Habitat Colonization: one animal, zero habitat plots and four starting cards per player.",
             );
             return true;
           }
@@ -3628,11 +3624,11 @@
             return chosen;
           }
           homeSector(owner) {
-            return wrap(Math.round((owner * SECTORS) / this.players.length));
+            return Math.round(owner * this.laneSize(RESOURCE) / this.players.length) % this.laneSize(RESOURCE);
           }
           homeEntries(owner) {
             const s = this.homeSector(owner);
-            return [wrap(s - 1), s, wrap(s + 1)];
+            return [this.wrapLane(RESOURCE,s-1),s,this.wrapLane(RESOURCE,s+1)];
           }
           neighbours(r,s,owner=this.active){
             return this.rawNeighbours(r,s,owner).filter(p=>!this.floodAt(p.r,p.s));
@@ -3788,7 +3784,7 @@
             return true;
           }
           claimPlot(index) {
-            if (this.phase !== "roll" || !Number.isInteger(index) || index < 0 || index >= 36) return false;
+            if (this.mode === "reverse" || this.phase !== "roll" || !Number.isInteger(index) || index < 0 || index >= 36) return false;
             if (this.habitatPlots[index] !== null || this.player.food < 1) return false;
             this.player.food -= 1;
             this.habitatPlots[index] = this.active;
@@ -3807,6 +3803,7 @@
           checkEnd() {
             if (["finished", "extinction", "opener-complete"].includes(this.phase)) return true;
             if (this.hazardPatrol) return false;
+            if(this.mode==="reverse") return this.colonyEnd();
             const livePlayers = this.players.filter((p) => this.animals(p.id).length + this.settlers(p.id).length > 0);
             const occupied = this.habitatPlots.filter((v) => v !== null).length;
             let winners = null, reason = "";
@@ -3912,17 +3909,17 @@
             return 1 + Math.min(5, Math.floor(this.rng() * 6));
           }
           homeFor(owner){
-            if(!globalThis.FHPrototype.active)return {r:0,s:0};
+            if(!globalThis.FHPrototype.active)return this.mode==="reverse"?{r:RESOURCE,s:this.homeSector(owner)}:{r:0,s:0};
             const homes=globalThis.FHPrototype.startHomes||[];
             return homes[owner]||homes[0]||{r:0,s:60};
           }
           isHome(r,s,owner=null){
-            if(!globalThis.FHPrototype.active)return r===0;
+            if(!globalThis.FHPrototype.active)return this.mode==="reverse"?r===RESOURCE&&(owner===null?this.players.some(p=>this.homeSector(p.id)===s):this.homeSector(owner)===s):r===0;
             const tile=globalThis.FHTile(r,s);
-            return tile?.type==='home' && (owner===null || tile.owner===owner);
+            return tile?.type==='home' && (tile.sharedHome || owner===null || tile.owner===owner);
           }
           occupied(r, s, except = []) {
-            return this.isHome(r,s) || (this.mode === "reverse" && r === RESOURCE)
+            return this.isHome(r,s) || (this.mode === "reverse" && r === 0)
               ? null
               : this.tokens.find(
                   (t) =>
@@ -4058,7 +4055,7 @@
               );
               return true;
             }
-            if (this.mode === "reverse" && r === RESOURCE)
+            if (this.mode === "reverse" && r === 0)
               this.token.entrySector = this.token.s;
             this.token.r = r;
             this.token.s = (r || globalThis.FHPrototype.active) ? this.wrapLane(r, s) : 0;
@@ -4069,7 +4066,7 @@
             if(this.floodAt(t.r,t.s))return;
             if (
               this.mode === "reverse" &&
-              t.r === RESOURCE &&
+              t.r === 0 &&
               !t.out &&
               !t.settled
             ) {
@@ -4670,7 +4667,7 @@
             )
               return false;
             const t = this.tokens.find((t) => t.id === this.cardEnemy);
-            if (this.mode === "reverse" && r === RESOURCE) t.entrySector = t.s;
+            if (this.mode === "reverse" && r === 0) t.entrySector = t.s;
             t.r = r;
             t.s = (r || globalThis.FHPrototype.active) ? this.wrapLane(r, s) : 0;
             this.cardEnemy = null;
@@ -5381,23 +5378,23 @@
             z: -Math.cos(theta) * radius * edge,
           };
         }
+        let projectionAngles = '', trig = [];
         function project(p, h = 0) {
-          const yaw = (angle * Math.PI) / 180,
-            pitch = (viewPitch * Math.PI) / 180,
-            roll = (viewRoll * Math.PI) / 180;
-          const x = p.x * Math.cos(yaw) - p.z * Math.sin(yaw),
-            z = p.x * Math.sin(yaw) + p.z * Math.cos(yaw);
-          const vertical = z * Math.sin(pitch) - h * Math.cos(pitch);
+          const k = `${angle}|${viewPitch}|${viewRoll}`;
+          if(k !== projectionAngles){projectionAngles=k;trig=[angle,viewPitch,viewRoll].flatMap(v=>[Math.cos(v*Math.PI/180),Math.sin(v*Math.PI/180)]);}
+          const [cy,sy,cp,sp,cr,sr]=trig;
+          const x = p.x * cy - p.z * sy, z = p.x * sy + p.z * cy;
+          const vertical = z * sp - h * cp;
           return {
             x:
               550 +
               panX +
-              (x * Math.cos(roll) - vertical * Math.sin(roll)) * 64 * zoom,
+              (x * cr - vertical * sr) * 64 * zoom,
             y:
               415 +
               panY +
-              (x * Math.sin(roll) + vertical * Math.cos(roll)) * 64 * zoom,
-            depth: z * Math.cos(pitch) + h * Math.sin(pitch),
+              (x * sr + vertical * cr) * 64 * zoom,
+            depth: z * cp + h * sp,
           };
         }
         function polygon(points, h = 0) {
@@ -5476,7 +5473,7 @@
             return {
               fill: "#41735a",
               side: "#274b39",
-              name: game.mode === "reverse" ? "Edge habitat" : "Central forest",
+              name: game.mode === "reverse" ? "Central colonization habitat" : "Central forest",
             };
           if (r === ISLAND)
             return {
@@ -5496,7 +5493,7 @@
             return {
               fill: "#82a86b",
               side: "#567b4c",
-              name: `Central habitat · ${game.tokens.filter((t) => t.settled).length}/${game.capacity} settled`,
+              name: game.players.some(p=>game.homeSector(p.id)===s)?"Edge starting habitat":"Outer green space",
             };
           if (r === RESOURCE)
             return game.goldenSpaces.has(s)
@@ -5940,21 +5937,35 @@
             }, habitatMarker(owner)));
           });
         }
+        // Retain unchanged SVG tiles between game decisions. Camera and map changes
+        // invalidate the cache; gameplay rules remain in the original engine.
+        let tileCache = new Map(), cachedGame = null, cachedCamera = '', cachedEntries = null;
+        let cameraTimer = null;
+        function queueCameraBoard() {
+          if (cameraTimer !== null) return;
+          cameraTimer = setTimeout(() => { cameraTimer = null; board(); }, 85);
+        }
         function board() {
+          if (cameraTimer !== null) {clearTimeout(cameraTimer); cameraTimer = null;}
           const root = $("board");
-          root
-            .querySelectorAll(":scope > :not(defs)")
-            .forEach((n) => n.remove());
+          const cameraKey = JSON.stringify([angle, viewPitch, viewRoll, zoom, panX, panY, game.mode, game.boardShape, game.isOpening, globalThis.FHPrototype.active, globalThis.FHPrototype.active ? globalThis.FHPrototype.tiles : null]);
+          const rebuild = cachedGame !== game || cameraKey !== cachedCamera;
+          if (rebuild) {
+            root.querySelectorAll(":scope > :not(defs)").forEach(n=>n.remove());
+            tileCache.clear(); cachedEntries = null; cachedGame = game; cachedCamera = cameraKey;
+          } else root.querySelectorAll(":scope > .out-button").forEach(n=>n.remove());
+          const occupiedKeys = new Set(game.tokens.filter(t=>!t.out).map(t=>key(t.r,t.s)));
+          const predatorKeys = new Set(game.predators.filter(t=>t.on&&t.placed).map(t=>key(t.r,t.s)));
           root.classList.toggle("panning", moveMode);
-          root.append(
+          if (rebuild) root.append(
             svg("polygon", {
               points: polygon(outline(6.95), -0.8),
               fill: "#02111d",
               opacity: ".5",
-              filter: "url(#board-shadow-soft)",
+              /* flat shadow avoids a large SVG filter repaint */
             }),
           );
-          boardBase(root);
+          if (rebuild) boardBase(root);
           // Habitat plots are drawn into the central ground tile before its
           // trees and animal pieces, so the grid feels built into the landscape.
           root.setAttribute(
@@ -5982,55 +5993,37 @@
             legal = new Set(
               possible.filter((p) => p.r <= RESOURCE).map((p) => key(p.r, p.s)),
             );
-          const entries = [
+          const entries = cachedEntries || (cachedEntries = [
             ...(globalThis.FHPrototype.active
               ? Array.from({length:121},(_,s)=>({r:0,s}))
-              : game.mode === "reverse"
-                ? Array.from({ length: SECTORS }, (_, s) => ({ r: 0, s }))
-                : [{ r: 0, s: 0 }]),
+              : [{ r: 0, s: 0 }]),
             ...Array.from({ length: RESOURCE - 1 }, (_, i) => i + 1).flatMap(
               (r) =>
                 Array.from({ length: game.laneSize(r) }, (_, s) => ({ r, s })),
             ),
-            ...(game.mode === "reverse"
-              ? [{ r: RESOURCE, s: 0 }]
-              : Array.from({ length: game.laneSize(RESOURCE) }, (_, s) => ({
-                  r: RESOURCE,
-                  s,
-                }))),
+            ...Array.from({ length: game.laneSize(RESOURCE) }, (_, s) => ({r:RESOURCE,s})),
           ].sort(
             (a, b) =>
               project(centre(a.r, a.s)).depth - project(centre(b.r, b.s)).depth,
-          );
+          ));
           for (const { r, s } of entries) {
+            const tileId = `${r}:${s}`, location = key(r,s);
+            const prior = tileCache.get(tileId);
+            // Center, resource and median tiles have additional live scenery.
+            // Tokens and predators use fresh nodes so closures never retain stale occupants.
+            const dynamic = globalThis.FHTile(r,s)?.sharedHome || r === 0 || r === RESOURCE || r === ISLAND || occupiedKeys.has(location) || predatorKeys.has(location);
+            const stamp = `${occupiedKeys.has(location)}|${predatorKeys.has(location)}|${legal.has(location)}|${game.floodAt(r,s)?.kind || (game.floodAt(r,s) ? 'flood' : '')}|${!!game.fertilized?.has(location)}|${globalThis.FHPrototype.active && game.harvested.has(location)}`;
+            if (!dynamic && prior && prior.stamp === stamp) continue;
             const points = cell(r, s),
               style = shape(r, s),
               p = centre(r, s),
               g = svg("g", {
                 class:
                   "tile" +
-                  (legal.has(key(r, s)) &&
-                  (r !== 0 ||
-                    game.mode !== "reverse" ||
-                    game
-                      .homeEntries(
-                        game.phase === "card-destination"
-                          ? game.tokens.find((t) => t.id === game.cardEnemy)
-                              .owner
-                          : game.phase === "push"
-                            ? game.tokens.find(
-                                (t) => t.id === game.contest.loser,
-                              ).owner
-                            : game.active,
-                      )
-                      .includes(s))
+                  (legal.has(key(r, s))
                     ? " legal"
                     : "") +
-                  (game.token &&
-                  !game.token.out &&
-                  (r !== 0 ||
-                    game.mode !== "reverse" ||
-                    s === game.homeSector(game.token.owner)) &&
+                  (game.token && !game.token.out &&
                   key(game.token.r, game.token.s) === key(r, s)
                     ? " current"
                     : ""),
@@ -6086,12 +6079,17 @@
               const kind=override?.type||'ground';
               // Prototype center uses 121 ordinary interactive one-square cells.
               // No visual overlay or inherited giant default habitat.
-              if(kind==='tree'||kind==='home')tree(g,p,.42);
+              if(kind==='tree'||(kind==='home'&&(!override.sharedHome||(Math.abs(override.dx)===5&&override.dz%3===0))))tree(g,p,.42);
               if(kind==='roundabout'){
                 const circle=svg('circle',{cx:q.x,cy:q.y,r:10*zoom,fill:'#397c55',stroke:'#f5dc88','stroke-width':2*zoom,'pointer-events':'none'});
                 g.append(circle,svg('text',{x:q.x,y:q.y+4*zoom,'text-anchor':'middle','font-size':15*zoom,fill:'#ffe4a0','pointer-events':'none'},'⟳'));
               }
-              if(kind==='home')g.append(svg('text',{x:q.x,y:q.y+5*zoom,'text-anchor':'middle','font-size':15*zoom,'pointer-events':'none'},'⌂'));
+              if(override?.sharedHome&&override.dx>=-2&&override.dx<=3&&override.dz>=-2&&override.dz<=3){
+                const i=(override.dz+2)*6+override.dx+2,owner=game.habitatPlots[i];
+                g.append(svg('polygon',{points:polygon(points,.02),fill:owner===null?'#42765a':COLORS[owner],'fill-opacity':'.8',stroke:'#a5c6a0','stroke-width':1.2*zoom,'pointer-events':'none'}));
+                if(owner!==null)g.append(svg('text',{x:q.x,y:q.y+3*zoom,'text-anchor':'middle','font-size':10*zoom,'pointer-events':'none'},habitatMarker(owner)));
+              }
+              if(kind==='home'&&!override.sharedHome)g.append(svg('text',{x:q.x,y:q.y+5*zoom,'text-anchor':'middle','font-size':15*zoom,'pointer-events':'none'},'⌂'));
               if((kind==='food'||kind==='rich')&&!game.harvested.has(key(r,s)))fruit(g,p,kind==='rich');
               if(kind==='road'&&Number.isInteger(override?.highwayLane)&&override.highwayLane<3){
                 const cp=squareCoordinate(r,s), z=(cp.z+.49)*SQUARE_UNIT;
@@ -6177,7 +6175,7 @@
                 ),
               );
             }
-            if (r === 0 && game.mode === "reverse") {
+            if (r === RESOURCE && game.mode === "reverse") {
               bush(g, p, 0.28);
               const owner = game.players.find((player) =>
                 game.homeEntries(player.id).includes(s),
@@ -6192,7 +6190,7 @@
                   }),
                 );
                 if (s === game.homeSector(owner.id)) {
-                  tree(g, xy(6.38, s * ANGLE + 5), 0.5);
+                  tree(g, p, 0.5);
                   const label = project(p);
                   g.append(
                     svg(
@@ -6211,7 +6209,7 @@
                 }
               }
             }
-            if (r === RESOURCE && game.mode === "reverse") {
+            if (r === 0 && game.mode === "reverse") {
               drawHabitatPlots(g);
               for (const a of [20, 65, 110, 250, 295, 340])
                 tree(g, xy(1.65, a), 0.65);
@@ -6404,13 +6402,10 @@
             const tokens = game.tokens.filter(
               (t) =>
                 !t.out &&
-                key(t.r, t.s) === key(r, s) &&
-                (r !== 0 ||
-                  game.mode !== "reverse" ||
-                  s === game.homeSector(t.owner)),
+                key(t.r, t.s) === key(r, s),
             );
             const visibleTokens =
-              globalThis.FHPrototype.active || (r && !(r === RESOURCE && game.mode === "reverse"))
+              globalThis.FHPrototype.active || r
                 ? tokens
                 : tokens.filter(
                     (t, i) =>
@@ -6418,7 +6413,7 @@
                   );
             visibleTokens.forEach((t, i) => {
               const off =
-                r === RESOURCE && game.mode === "reverse"
+                r === 0 && game.mode === "reverse"
                   ? {
                       x: -0.8 + (i % 4) * 0.55,
                       z: -0.4 + Math.floor(i / 4) * 0.6,
@@ -6498,7 +6493,7 @@
                     fill: "#102637",
                     "font-size": 8 * zoom,
                   },
-                  r && !(r === RESOURCE && game.mode === "reverse")
+                  r
                     ? `${t.number}`
                     : `${tokens.filter((x) => x.owner === t.owner).length}`,
                 ),
@@ -6557,21 +6552,6 @@
               if(game.phase==='flight-cross'){act(()=>game.flyAcross(r,s));return;}
               if(game.phase==='flood-place'){act(()=>game.placeFlood(r,s));return;}
               if(game.phase==='bridge-cross'){act(()=>game.crossBridge(r,s));return;}
-              if (
-                r === 0 &&
-                game.mode === "reverse" &&
-                !game
-                  .homeEntries(
-                    game.phase === "push"
-                      ? game.tokens.find((t) => t.id === game.contest.loser)
-                          .owner
-                      : game.phase === "card-destination"
-                        ? game.tokens.find((t) => t.id === game.cardEnemy).owner
-                        : game.active,
-                  )
-                  .includes(s)
-              )
-                return;
               if (game.phase === "evade") {
                 act(() => game.evade(r, s));
                 return;
@@ -6614,7 +6594,8 @@
                 choose();
               }
             });
-            root.append(g);
+            if (prior) prior.node.replaceWith(g); else root.append(g);
+            tileCache.set(tileId, {node:g, stamp:dynamic ? null : stamp});
           }
 
           if (
@@ -6977,11 +6958,11 @@
               plot.style.background = owner === null ? (((Math.floor(index / 6) + index % 6) % 2 === 0) ? "#a8cf91" : "#8fbd80") : COLORS[owner];
               plot.innerHTML = owner === null ? "＋" : `<span class="owner">P${owner + 1}</span><span>${habitatMarker(owner)}</span>`;
               plot.title = owner === null ? `Empty plot ${index + 1} · exchange 1 food` : `Plot ${index + 1} · Player ${owner + 1} · ${game.players[owner]?.animal || "Animal"} marker`;
-              plot.disabled = owner !== null || game.phase !== "roll" || game.player.food < 1;
+              plot.disabled = game.mode==="reverse" || owner !== null || game.phase !== "roll" || game.player.food < 1;
               plot.addEventListener("click", () => act(() => game.claimPlot(index)));
               habitatGrid.append(plot);
             });
-            $("habitat-help").textContent = `Your food: ${game.player.food} · Your plots: ${game.plotScore(game.active)} · Select an empty plot to exchange 1 food for 1 habitat marker.`;
+            $("habitat-help").textContent = game.mode==="reverse"?"Reach the central habitat from your edge base to establish a plot.":`Your food: ${game.player.food} · Your plots: ${game.plotScore(game.active)} · Select an empty plot to exchange 1 food for 1 habitat marker.`;
           }
           setButton('landslide-rotate',`Rotate landslide · ${game.landslideVertical?'vertical':'horizontal'}`,()=>{game.landslideVertical=!game.landslideVertical;return true;},game.phase==='flood-place'&&game.hazardKind==='landslide');
           setButton('flight-bonus','Flight · +3 movement',()=>game.flightChoice(false),game.phase==='flight-choice');
@@ -7192,6 +7173,7 @@
         $("apply-settings").onclick = () => {
           autoPredators = false;
           const wasShared=game.shared;
+          if($("mode-select").value==="reverse" || $("colonization-opener").checked) proto.active=false;
           game = new Game({
             players: Number($("player-count").value),
             target: Number($("target").value),
@@ -7215,8 +7197,9 @@
           $("reset-dialog").showModal();
         };
         $("confirm-reset").onclick = () => {
-          if(game.shared){$("reset-dialog").close(); startShared(true);return;}
+          if(game.shared&&!requestedMode){$("reset-dialog").close(); startShared(true);return;}
           autoPredators = false;
+          if(requestedMode==="reverse") proto.active=false;
           game = new Game({
             players: game.players.length,
             target: game.target,
@@ -7267,7 +7250,7 @@
             else if (id === "yaw") angle = v;
             else viewRoll = v;
             $(id + "-value").textContent = v + "°";
-            board();
+            queueCameraBoard();
           };
         $("view-reset").onclick = () => {
           angle = panX = panY = viewRoll = 0;
@@ -7335,13 +7318,14 @@
             angle -= dx * 0.35;
             viewPitch = Math.max(25, Math.min(85, viewPitch + dy * 0.3));
           }
-          board();
+          queueCameraBoard();
         }
         function up(e) {
           if (e.currentTarget.hasPointerCapture(e.pointerId))
             e.currentTarget.releasePointerCapture(e.pointerId);
           pointers.delete(e.pointerId);
           previousPinch = null;
+          if (cameraTimer !== null && !pointers.size) board();
           if (suppressClick)
             setTimeout(() => {
               suppressClick = false;
@@ -7365,7 +7349,7 @@
                 0.55,
                 Math.min(1.6, zoom * Math.exp(-e.deltaY * 0.003)),
               );
-            board();
+            queueCameraBoard();
           },
           { passive: false },
         );
@@ -7383,7 +7367,7 @@
             }
           }),
         );
-        addEventListener("resize", board);
+        addEventListener("resize", queueCameraBoard);
         // Full-size editor shares squareCoordinate/squarePosition with the original engine.
         const proto=globalThis.FHPrototype;
         const protoDialog=$('prototype-dialog');
@@ -7486,7 +7470,7 @@
               protoGrid.append(svg('text',{x,y:z+.27,'text-anchor':'middle','font-size':'.7',fill:'#ffe9a7','pointer-events':'none'},'⟳'));
             } else if(['home','food','rich','tree'].includes(type)){
               const v=entryAt(x,z);
-              const glyph=type==='home'?`P${(v.owner??0)+1}`:type==='food'?'🍎':type==='rich'?'🍇':'🌳';
+              const glyph=type==='home'?(v.sharedHome?(v.dx===0&&v.dz===0?'H':''):`P${(v.owner??0)+1}`):type==='food'?'🍎':type==='rich'?'🍇':'🌳';
               protoGrid.append(svg('text',{x,y:z+.24,'text-anchor':'middle','font-size':type==='home'?'.47':'.7','font-weight':'bold','pointer-events':'none'},glyph));
             }
           }
@@ -7529,6 +7513,15 @@
             if(!placeRoad(x,z,record)){
               protoStatus('Click anywhere to start a separate road, or drag from an existing road to extend it. Edge sections are placed only when selected.');return false;
             }
+          }else if(brush==='shared-home'){
+            if(Math.abs(x)>maxN-5||Math.abs(z)>maxN-5){protoStatus('Whole habitat needs an 11×11 space inside the board.');return false;}
+            if(record)snapshot();
+            for(const [id,tile] of Object.entries(proto.tiles))if(tile.sharedHome)proto.tiles[id]=tile.previous||{type:'ground'};
+            for(let dz=-5;dz<=5;dz++)for(let dx=-5;dx<=5;dx++){
+              const id=cellId(x+dx,z+dz),previous=proto.tiles[id];
+              proto.tiles[id]={type:'home',sharedHome:true,dx,dz,previous};
+            }
+            protoStatus('Shared habitat placed. Click another location to move the entire block. Choose player count before deployment.');
           }else if(brush==='roundabout'){
             if(Math.abs(x)>maxN-1||Math.abs(z)>maxN-1){protoStatus('Roundabout needs a 3×3 footprint inside the board.');return false;}
             if(record)snapshot();
@@ -7605,7 +7598,7 @@
           const cell=pointerCell(e);if(!cell)return;
           const [x,z]=cell;
           if(stroke.road)extendStroke(x,z);
-          else if(stroke.last&&(x!==stroke.last[0]||z!==stroke.last[1])){
+          else if(proto.brush!=='shared-home'&&stroke.last&&(x!==stroke.last[0]||z!==stroke.last[1])){
             if(paintAt(x,z,false))stroke.last=[x,z];
           }
         });
@@ -7648,6 +7641,13 @@
         let preservedDefaultGame=null;
         function resolveHomes(){
           const out=Array(8).fill(null);
+          const shared=Object.entries(proto.tiles).find(([id,t])=>t.sharedHome&&t.dx===0&&t.dz===0);
+          if(shared){
+            const [id]=shared;const a=id.split(':');const pos=a[0]==='c'?{r:0,s:(Number(a[2])+5)*11+Number(a[1])+5}:{r:Number(a[0]),s:Number(a[1])};
+            const c=a[0]==='c'?{x:Number(a[1]),z:Number(a[2])}:squareCoordinate(pos.r,pos.s);
+            for(let i=0;i<8;i++){const x=c.x-3+(i%4)*2,z=c.z+2+Math.floor(i/4);out[i]=Math.max(Math.abs(x),Math.abs(z))<=5?{r:0,s:(z+5)*11+x+5}:squarePosition(x,z);}
+            return out;
+          }
           for(const [id,tile] of Object.entries(proto.tiles)){
             if(tile.type!=='home'||!Number.isInteger(tile.owner))continue;
             const owner=tile.owner;if(owner<0||owner>7)continue;
@@ -7675,7 +7675,7 @@
           const homes=resolveHomes();
           const requested=$('prototype-player-count').value;
           const ownerCount=Math.max(0,...homes.map((h,i)=>h?i+1:0));
-          const players=requested==='auto'?Math.max(2,ownerCount):Number(requested);
+          const players=requested==='auto'?(Object.values(proto.tiles).some(t=>t.sharedHome)?game.players.length:Math.max(2,ownerCount)):Number(requested);
           const missing=Array.from({length:players},(_,i)=>i).filter(i=>!homes[i]);
           if(missing.length){
             protoStatus(`Cannot deploy: assign starting habitat(s) to ${missing.map(i=>'P'+(i+1)).join(', ')}. Use Habitat owner choices.`);
@@ -7697,7 +7697,7 @@
         $('prototype-file').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!data.tiles||typeof data.tiles!=='object')throw Error('Invalid layout');snapshot();proto.tiles=data.tiles;
           let nextMigratedOwner=0;
           for(const tile of Object.values(proto.tiles)){
-            if(tile.type==='home'&&!Number.isInteger(tile.owner))tile.owner=nextMigratedOwner++%8;
+            if(tile.type==='home'&&!tile.sharedHome&&!Number.isInteger(tile.owner))tile.owner=nextMigratedOwner++%8;
           }
           if(data.playerCount && ['auto','2','3','4','5','6','7','8'].includes(String(data.playerCount)))$('prototype-player-count').value=String(data.playerCount);
           proto.roadEnd=null;proto.roadDone=false;drawPrototypeGrid();protoStatus('Custom layout loaded. Not deployed.');}catch(err){protoStatus('Could not load layout: '+err.message);}e.target.value='';};
@@ -7802,7 +7802,7 @@
         const beforeAIAdd=GP.addPredator;GP.addPredator=function(r,s,done){const owner=decisionOwner(this);const result=beforeAIAdd.call(this,r,s,done);if(this.placement?.kind==='pool')this.placement.aiOwner=owner;return result;};
         const isGreen=(g,p)=>globalThis.FHPrototype.active?globalThis.FHTile(p.r,p.s)?.type==='green':PREDATOR_LANES.includes(p.r);
         function risk(g,p){let score=g.roadAt(p.r,p.s)?2:isGreen(g,p)?1.1:0;const a=squareCoordinate(p.r,p.s);if(g.predatorAt(p.r,p.s))score+=20;else if(g.predators.some(v=>{const b=squareCoordinate(v.r,v.s);return Math.max(Math.abs(a.x-b.x),Math.abs(a.z-b.z))<=1;}))score+=2.5;if(!globalThis.FHPrototype.active&&p.r===ISLAND&&g.officers.some(v=>v.s===p.s))score+=8;return score;}
-        function goal(g,t,p){if(g.mode==='reverse')return p.r===RESOURCE?1:0;if(t.cargo||t.loaded)return g.isHome(p.r,p.s,t.owner)?1:0;const proto=globalThis.FHPrototype.active, tile=globalThis.FHTile(p.r,p.s);if(g.harvested.has(proto?key(p.r,p.s):p.s))return 0;if(proto)return tile?.type==='rich'?2:tile?.type==='food'?1:0;return p.r===RESOURCE&&g.resourceSpaces.includes(p.s)?(g.goldenSpaces.has(p.s)?2:1):0;}
+        function goal(g,t,p){if(g.mode==='reverse')return p.r===0?1:0;if(t.cargo||t.loaded)return g.isHome(p.r,p.s,t.owner)?1:0;const proto=globalThis.FHPrototype.active, tile=globalThis.FHTile(p.r,p.s);if(g.harvested.has(proto?key(p.r,p.s):p.s))return 0;if(proto)return tile?.type==='rich'?2:tile?.type==='food'?1:0;return p.r===RESOURCE&&g.resourceSpaces.includes(p.s)?(g.goldenSpaces.has(p.s)?2:1):0;}
         // Weighted graph search: legal first steps, accessible destinations, risk at this turn's landing.
         function plan(g,t,options,budget=1){if(!t||!options.length)return null;const start=key(t.r,t.s), seen=new Map([[start,0]]), queue=[];let best=null,bestScore=Infinity;const visited=g.aiVisited||new Set();
           const insert=(p,first,cost,depth)=>{const k=key(p.r,p.s);if(cost>=(seen.get(k)??Infinity))return;seen.set(k,cost);queue.push({p,first,cost,depth});};
@@ -7818,7 +7818,7 @@
         function playComputerCard(g,owner,types){for(const type of types){const i=g.players[owner].hand.findIndex((c,i)=>c.type===type&&g.canCard(owner,i));if(i>=0){g.useCard(owner,i);return true;}}return false;}
         function computerAction(g,owner){const phase=g.phase,t=g.token, pending=g.tokens.find(t=>t.id===g.pending?.token);const moveTo=(opts,fn,animal=t)=>{const p=plan(g,animal,opts,1);return p?fn.call(g,p.r,p.s):false;};
           switch(phase){
-          case 'roll': {const slot=g.habitatPlots.findIndex(v=>v===null);if(slot>=0&&g.player.food>0)return g.claimPlot(slot);g.aiVisited=new Set();g.aiActionUsed=false;return g.roll();}
+          case 'roll': {if(g.mode==='reverse'&&!g.animals().length&&g.canSpawn())return g.spawn();const slot=g.habitatPlots.findIndex(v=>v===null);if(g.mode!=='reverse'&&slot>=0&&g.player.food>0)return g.claimPlot(slot);g.aiVisited=new Set();g.aiActionUsed=false;return g.roll();}
           case 'shared-action':
             if(!g.sharedUsed){if(playComputerCard(g,owner,['sprint','step','flight']))return true;if(g.tokens.some(v=>v.owner!==owner&&!v.out&&v.r>0)&&playComputerCard(g,owner,['block','landslide','flood','fertilizer','display']))return true;}
             return g.sharedBegin();

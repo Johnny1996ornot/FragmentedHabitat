@@ -2096,7 +2096,7 @@
         </div>
 
         <footer>
-          VERSION 62 · WEBGL / SVG · GREAT HABITAT RACE<br /><button class="btn" id="history" hidden>Recent events</button>
+          VERSION 63 · WEBGL / SVG · GREAT HABITAT RACE<br /><button class="btn" id="history" hidden>Recent events</button>
         </footer><div id="shared-launch-wrap"><button id="shared-launch">Same Dispersal Capacity</button><button id="shared-help" aria-label="Same Dispersal Capacity rulebook">?</button></div>
       </aside>
       <section class="stage" aria-label="Square game board">
@@ -8238,7 +8238,7 @@ $("deck").onclick = () => openHand(game.active);
           const launchWrap=$('shared-launch-wrap');
           if(launchWrap && !$('race-launch-wrap')){
             launchWrap.insertAdjacentHTML('afterend', `<div id="race-launch-wrap" style="margin-top:6px;display:flex;gap:5px;align-items:center;flex-wrap:wrap"><button id="race-launch" style="background:#cfe4b0;color:#102c25;border:0;border-radius:9px;padding:10px;font-weight:800">Great Habitat Race</button><button id="race-help" aria-label="Great Habitat Race rulebook" style="background:#cfe4b0;color:#102c25;border:0;border-radius:50%;padding:10px;font-weight:800">?</button></div>`);
-            document.body.insertAdjacentHTML('beforeend', `<dialog id="race-dialog" style="width:min(760px,95vw)"><div class="help-heading"><h2>Great Habitat Race</h2><button class="btn" data-close="race-dialog">Close ✕</button></div><p>Alternative modular race board using the same shared dispersal turn structure.</p><div class="actions"><button class="btn primary" id="race-start">Start Great Habitat Race</button><button class="btn" id="race-back-classic">Return to Classic</button></div><div class="rule-card"><h4>Goal</h4><p>All animals wait inside the shared starting habitat. Their first counted step is onto any highlighted exit square outside the habitat. Race to colonize the far habitat at the opposite end first.</p></div><div class="rule-card"><h4>Board</h4><p>Rows of 3 × 3 houses are impassable blockers. The green serpentine route remains at least four lanes wide. Floods, landslides and house construction cannot be placed if they would seal every path for any player.</p></div><div class="rule-card"><h4>Cards</h4><p>Use the same deck. Floods, predators and other disruption cards can slow opponents, but the game automatically rejects any placement that would fully block another player from reaching the destination.</p></div></dialog>`);
+            document.body.insertAdjacentHTML('beforeend', `<dialog id="race-dialog" style="width:min(760px,95vw)"><div class="help-heading"><h2>Great Habitat Race</h2><button class="btn" data-close="race-dialog">Close ✕</button></div><p>Alternative modular race board using the same shared dispersal turn structure.</p><div class="actions"><button class="btn primary" id="race-start">Start Great Habitat Race</button><button class="btn" id="race-back-classic">Return to Classic</button></div><div class="rule-card"><h4>Goal</h4><p>All animals wait inside the shared starting habitat. Their first counted step is onto any highlighted exit square outside the habitat. Race to colonize the far habitat at the opposite end first. Ending movement on exposed green terrain requires a Stealth Check (three checks within the eight neighboring squares of a predator). Starting and destination habitats are safe.</p></div><div class="rule-card"><h4>Board</h4><p>Rows of 3 × 3 houses are impassable blockers. The green serpentine route remains at least four lanes wide. Floods, landslides and house construction cannot be placed if they would seal every path for any player.</p></div><div class="rule-card"><h4>Cards</h4><p>Use the same deck. Floods, predators and other disruption cards can slow opponents, but the game automatically rejects any placement that would fully block another player from reaching the destination.</p></div></dialog>`);
             $('race-launch').onclick=$('race-help').onclick=()=>$('race-dialog').showModal();
             $('race-dialog').querySelector('[data-close]').onclick=()=>$('race-dialog').close();
             $('race-back-classic').onclick=()=>{ if($('race-dialog').open) $('race-dialog').close(); startShared(false); };
@@ -8249,7 +8249,9 @@ $("deck").onclick = () => openHand(game.active);
           }
           function buildRacePreset(){
             const tiles=blankPrototype();
-            // default ground is already passable; paint the special zones for clarity.
+            // Race corridors use exposed green terrain: landing triggers Stealth.
+            // Homes, destination and permanent buildings override this below.
+            for(const tile of Object.values(tiles)) tile.type='green';
             // Shared start habitat: top-left.
             setArea(tiles,-21,-21,-17,-17,{type:'home',sharedHome:true});
             // Destination habitat: bottom-right.

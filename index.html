@@ -2096,7 +2096,7 @@
         </div>
 
         <footer>
-          VERSION 52 · WEBGL / SVG<br /><button class="btn" id="history" hidden>Recent events</button>
+          VERSION 54 · WEBGL / SVG · GREAT HABITAT RACE<br /><button class="btn" id="history" hidden>Recent events</button>
         </footer><div id="shared-launch-wrap"><button id="shared-launch">Same Dispersal Capacity</button><button id="shared-help" aria-label="Same Dispersal Capacity rulebook">?</button></div>
       </aside>
       <section class="stage" aria-label="Square game board">
@@ -8143,6 +8143,175 @@ $("deck").onclick = () => openHand(game.active);
           canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();setGraphics(false);});
           return {canvas,draw};
         }
+
+        // v54: Great Habitat Race preset board mode.
+        (function(){
+          const proto=globalThis.FHPrototype;
+          const launchWrap=$('shared-launch-wrap');
+          if(launchWrap && !$('race-launch-wrap')){
+            launchWrap.insertAdjacentHTML('afterend', `<div id="race-launch-wrap" style="margin-top:6px;display:flex;gap:5px;align-items:center;flex-wrap:wrap"><button id="race-launch" style="background:#cfe4b0;color:#102c25;border:0;border-radius:9px;padding:10px;font-weight:800">Great Habitat Race</button><button id="race-help" aria-label="Great Habitat Race rulebook" style="background:#cfe4b0;color:#102c25;border:0;border-radius:50%;padding:10px;font-weight:800">?</button></div>`);
+            document.body.insertAdjacentHTML('beforeend', `<dialog id="race-dialog" style="width:min(760px,95vw)"><div class="help-heading"><h2>Great Habitat Race</h2><button class="btn" data-close="race-dialog">Close ✕</button></div><p>Alternative modular race board using the same shared dispersal turn structure.</p><div class="actions"><button class="btn primary" id="race-start">Start Great Habitat Race</button><button class="btn" id="race-back-classic">Return to Classic</button></div><div class="rule-card"><h4>Goal</h4><p>Start from the habitat at one end and be the first player to colonize the far habitat at the opposite end.</p></div><div class="rule-card"><h4>Board</h4><p>Gray strips are impassable houses. The green serpentine route remains at least four lanes wide. Floods, landslides and house construction cannot be placed if they would seal every path for any player.</p></div><div class="rule-card"><h4>Cards</h4><p>Use the same deck. Floods, predators and other disruption cards can slow opponents, but the game automatically rejects any placement that would fully block another player from reaching the destination.</p></div></dialog>`);
+            $('race-launch').onclick=$('race-help').onclick=()=>$('race-dialog').showModal();
+            $('race-back-classic').onclick=()=>{ if($('race-dialog').open) $('race-dialog').close(); startShared(false); };
+          }
+
+          function setArea(tiles,x1,z1,x2,z2,tile){
+            for(let x=Math.min(x1,x2);x<=Math.max(x1,x2);x++) for(let z=Math.min(z1,z2);z<=Math.max(z1,z2);z++) if(inBounds(x,z)) tiles[cellId(x,z)]={...(tiles[cellId(x,z)]||{type:'ground'}),...tile};
+          }
+          function buildRacePreset(){
+            const tiles=blankPrototype();
+            // default ground is already passable; paint the special zones for clarity.
+            // Shared start habitat: top-left.
+            setArea(tiles,-21,-21,-14,-17,{type:'home',sharedHome:true});
+            // Destination habitat: bottom-right.
+            setArea(tiles,14,11,21,21,{type:'goal'});
+            // Horizontal impassable house strips in a serpentine pattern.
+            setArea(tiles,-21,-16,14,-14,{type:'house'});
+            setArea(tiles,-14,-8,21,-6,{type:'house'});
+            setArea(tiles,-21,0,14,2,{type:'house'});
+            setArea(tiles,-14,8,21,10,{type:'house'});
+            // A few refuge trees for safer stopping points.
+            for(const [x,z] of [[18,-11],[-18,-3],[18,5],[-18,13]]) if(inBounds(x,z)) tiles[cellId(x,z)]={type:'tree'};
+            const homes=[[-20,-20],[-18,-20],[-16,-20],[-14,-20],[-20,-18],[-18,-18],[-16,-18],[-14,-18]].map(([x,z])=>squarePosition(x,z));
+            return {tiles,homes};
+          }
+          function resetRaceFlags(){ proto.raceMode=false; proto.goalCells=null; }
+          const oldPrototypeDefault=$('prototype-default').onclick;
+          $('prototype-default').onclick=(e)=>{ resetRaceFlags(); return oldPrototypeDefault.call($('prototype-default'),e); };
+          const oldStartShared=startShared;
+          startShared=function(shared){ resetRaceFlags(); return oldStartShared(shared); };
+
+          function startGreatHabitatRace(){
+            const preset=buildRacePreset();
+            const players=Math.max(2,game.players.length);
+            if(!preservedDefaultGame && !proto.active) preservedDefaultGame=game;
+            proto.tiles=structuredClone(preset.tiles);
+            proto.playTiles=structuredClone(preset.tiles);
+            proto.startHomes=preset.homes;
+            proto.active=true;
+            proto.raceMode=true;
+            game=new Game({players,target:game.target,mode:'classic',shape:'square',predatorCount:game.predatorCount,predatorRollMode:game.predatorRollMode,capacity:game.capacity});
+            game.shared=true;
+            game.sharedLeader=game.active;
+            game.raceMode=true;
+            game.tokens.forEach(token=>{const home=preset.homes[token.owner]||preset.homes[0];token.r=home.r;token.s=home.s;token.customHomeInitialized=true;});
+            defaultResources=game.resourceSpaces.slice();
+            defaultRich=new Set(game.goldenSpaces);
+            applyPrototypeResources();
+            game.record('Great Habitat Race: shared dispersal mode on a twisting modular board. Be the first to colonize the far habitat. Gray strips are impassable houses. Placements that would remove every route are illegal.');
+            if($('race-dialog').open) $('race-dialog').close();
+            if($('shared-dialog').open) $('shared-dialog').close();
+            render();
+          }
+          if($('race-start')) $('race-start').onclick=startGreatHabitatRace;
+
+          // Visuals for new prototype tile types.
+          const oldShape=shape;
+          shape=function(r,s){
+            const custom=globalThis.FHTile(r,s);
+            if(custom?.type==='house') return {fill:'#b8bcc2',side:'#777d84',name:'Impassable house block'};
+            if(custom?.type==='goal') return {fill:'#0f5f20',side:'#0a3c15',name:'Destination habitat'};
+            return oldShape(r,s);
+          };
+
+          // Race helpers.
+          GP.staticBlockedAt=function(r,s){
+            const type=globalThis.FHTile(r,s)?.type;
+            return type==='house' || type==='wall';
+          };
+          GP.isRaceGoal=function(r,s){ return !!(proto.active && proto.raceMode && globalThis.FHTile(r,s)?.type==='goal'); };
+          GP.goalReached=function(token){
+            this.winners=[token.owner];
+            this.winner=token.owner;
+            this.endReason='Reached the far habitat';
+            this.phase='finished';
+            this.pending=this.pendingDraw=this.contest=null;
+            this.record(`${this.name(token)} reached the far habitat and colonized it. Player ${token.owner+1} wins the Great Habitat Race.`);
+            return true;
+          };
+          GP.raceOrigins=function(owner){
+            const live=this.tokens.filter(t=>t.owner===owner && !t.out && !t.settled);
+            return live.length ? live.map(t=>({r:t.r,s:t.s})) : [this.homeFor(owner)];
+          };
+          GP.pathToGoalExists=function(origins,extraBlocked){
+            const blocked = extraBlocked || new Set();
+            const queue=[]; const seen=new Set();
+            const passable=(p)=>p&&p.r<=RESOURCE&&!blocked.has(key(p.r,p.s))&&!this.staticBlockedAt(p.r,p.s)&&!this.houseCells?.has(key(p.r,p.s))&&!this.floodAt(p.r,p.s);
+            for(const origin of origins){ if(!origin) continue; const ok=passable(origin)||this.isHome(origin.r,origin.s)||this.isRaceGoal(origin.r,origin.s); if(!ok) continue; queue.push(origin); seen.add(key(origin.r,origin.s)); if(this.isRaceGoal(origin.r,origin.s)) return true; }
+            while(queue.length){
+              const cur=queue.shift();
+              const c=squareCoordinate(cur.r,cur.s);
+              for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+                const nxt=squarePosition(c.x+dx,c.z+dz);
+                if(nxt.r>RESOURCE) continue;
+                const k=key(nxt.r,nxt.s);
+                if(seen.has(k)) continue;
+                if(!passable(nxt) && !this.isRaceGoal(nxt.r,nxt.s) && !this.isHome(nxt.r,nxt.s)) continue;
+                if(this.isRaceGoal(nxt.r,nxt.s)) return true;
+                seen.add(k); queue.push(nxt);
+              }
+            }
+            return false;
+          };
+          GP.racePlacementSafe=function(extraCells){
+            if(!(proto.active && proto.raceMode)) return true;
+            const extra=new Set((extraCells||[]).map(p=>key(p.r,p.s)));
+            for(const player of this.players){
+              if(this.animals(player.id).length===0 && this.settlers(player.id).length===0 && player.eliminated) continue;
+              if(!this.pathToGoalExists(this.raceOrigins(player.id),extra)) return false;
+            }
+            return true;
+          };
+
+          const prevCollect=GP.collect;
+          GP.collect=function(t){
+            if(proto.active && proto.raceMode && this.isRaceGoal(t.r,t.s) && !t.out) return this.goalReached(t);
+            return prevCollect.call(this,t);
+          };
+          const prevRawNeighbours=GP.rawNeighbours;
+          GP.rawNeighbours=function(...args){ return prevRawNeighbours.apply(this,args).filter(p=>!this.staticBlockedAt(p.r,p.s)); };
+          const prevFloodCells=GP.floodCells;
+          GP.floodCells=function(r,s){
+            const cells=prevFloodCells.call(this,r,s);
+            return cells.every(p=>!this.staticBlockedAt(p.r,p.s) && !this.isRaceGoal(p.r,p.s)) ? cells : [];
+          };
+          const prevHouseFootprint=GP.houseFootprint;
+          GP.houseFootprint=function(r,s){
+            const cells=prevHouseFootprint.call(this,r,s);
+            return cells.every(p=>!this.staticBlockedAt(p.r,p.s) && !this.isRaceGoal(p.r,p.s)) ? cells : [];
+          };
+          const prevFloodTargets=GP.floodTargets;
+          GP.floodTargets=function(){
+            const out=prevFloodTargets.call(this);
+            if(!(proto.active && proto.raceMode)) return out;
+            return out.filter(p=>this.racePlacementSafe(this.floodCells(p.r,p.s)));
+          };
+          const prevHouseTargets=GP.houseTargets;
+          GP.houseTargets=function(){
+            const out=prevHouseTargets.call(this);
+            if(!(proto.active && proto.raceMode)) return out;
+            return out.filter(p=>this.racePlacementSafe(this.houseFootprint(p.r,p.s)));
+          };
+          const prevPlaceFlood=GP.placeFlood;
+          GP.placeFlood=function(r,s){
+            if(proto.active && proto.raceMode){
+              const cells=this.floodCells(r,s);
+              const need=(this.hazardKind==='landslide'?3:9);
+              if(cells.length!==need) return false;
+              if(!this.racePlacementSafe(cells)){ this.record('Great Habitat Race: leave at least one path open for every player.'); return false; }
+            }
+            return prevPlaceFlood.call(this,r,s);
+          };
+          const prevPlaceHouse=GP.placeHouse;
+          GP.placeHouse=function(r,s){
+            if(proto.active && proto.raceMode){
+              const cells=this.houseFootprint(r,s);
+              if(cells.length!==9) return false;
+              if(!this.racePlacementSafe(cells)){ this.record('Great Habitat Race: a house cannot fully block another player\'s route.'); return false; }
+            }
+            return prevPlaceHouse.call(this,r,s);
+          };
+        })();
 
         render();
         initThree();

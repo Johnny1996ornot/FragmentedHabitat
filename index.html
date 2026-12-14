@@ -2096,7 +2096,7 @@
         </div>
 
         <footer>
-          VERSION 60 · WEBGL / SVG · GREAT HABITAT RACE<br /><button class="btn" id="history" hidden>Recent events</button>
+          VERSION 61 · WEBGL / SVG · GREAT HABITAT RACE<br /><button class="btn" id="history" hidden>Recent events</button>
         </footer><div id="shared-launch-wrap"><button id="shared-launch">Same Dispersal Capacity</button><button id="shared-help" aria-label="Same Dispersal Capacity rulebook">?</button></div>
       </aside>
       <section class="stage" aria-label="Square game board">
@@ -7956,6 +7956,8 @@ $("deck").onclick = () => openHand(game.active);
           const fill=new T.DirectionalLight(0xb5dcff,.6);fill.position.set(6,4,-6);scene.add(fill);
           const camera=new T.OrthographicCamera(-6,6,5,-5,.1,100);
           const geometries={box:new T.BoxGeometry(1,1,1),ball:new T.SphereGeometry(.5,10,8),cone:new T.ConeGeometry(.5,1,10),roof:new T.ConeGeometry(.7071,1,4),cyl:new T.CylinderGeometry(.5,.5,1,10),ring:new T.TorusGeometry(.5,.055,5,14)};
+          const gableShape=new T.Shape();gableShape.moveTo(-.5,0);gableShape.lineTo(.5,0);gableShape.lineTo(0,1);gableShape.closePath();
+          geometries.gable=new T.ExtrudeGeometry(gableShape,{depth:1,bevelEnabled:false});geometries.gable.translate(0,0,-.5);
           const mat=new T.MeshStandardMaterial({roughness:.78,metalness:0});
           const obj=new T.Object3D(),color=new T.Color(), batches={};
           const meshes=[], labels=[], labelTextures=new Map();
@@ -8109,52 +8111,63 @@ $("deck").onclick = () => openHand(game.active);
                 if(tile?.type==='roundabout')piece('ring','#e8d389',x,.035,z,unit*.82,unit*.82,unit*.82,Math.PI/2);
                 if(tile?.type==='road'&&tile.axis){const vertical=tile.axis==='vertical'||tile.axis==='z';box('#f0d57d',x,.021,z,vertical?.024:unit*.78,.012,vertical?unit*.78:.024);}
                 if(tile?.type==='house'&&tile.houseAnchor){
-                  const walls=['#e3b47e','#cf8577','#b2c993','#e3cf8d','#a9badb','#d8abc9','#d3a56f','#b99488'];
-                  const roofs=['#965445','#735b56','#657c6e','#a46542','#627383','#895c74','#8f5d45','#7a6d60'];
-                  const i=tile.houseModule%walls.length;
-                  const style=tile.houseModule%5;
-                  const wall=walls[i], roof=roofs[i], trim='#6d503c', glass='#f6efc8';
-                  const baseY=.05;
-                  box('#c79d74',x,baseY,z,unit*2.88,.08,unit*2.88);
-                  const win=(wx,wy,wz,sx=.22,sy=.18,sz=.03)=>box(glass,wx,wy,wz,sx,sy,sz);
-                  const winSide=(wx,wy,wz,sx=.03,sy=.18,sz=.22)=>box(glass,wx,wy,wz,sx,sy,sz);
-                  const door=(wx,wy,wz)=>box(trim,wx,wy,wz,unit*.18,unit*.48,.03);
-                  if(style===0){
-                    box(wall,x,unit*.62,z,unit*2.28,unit*1.10,unit*2.20);
-                    piece('cone',roof,x,unit*1.46,z,unit*2.78,unit*.65,unit*2.78,0,Math.PI/4);
-                    door(x,unit*.34,z+unit*1.12); door(x,unit*.34,z-unit*1.12);
-                    for(const dx of [-.72,0,.72]){ win(x+unit*dx,unit*.78,z+unit*1.12); win(x+unit*dx,unit*.78,z-unit*1.12); }
-                    for(const dz of [-.72,.72]){ winSide(x+unit*1.12,unit*.78,z+unit*dz); winSide(x-unit*1.12,unit*.78,z+unit*dz); }
-                  }else if(style===1){
-                    box(wall,x,unit*.92,z,unit*2.18,unit*1.72,unit*2.12);
-                    piece('cone',roof,x,unit*1.98,z,unit*2.64,unit*.72,unit*2.64,0,Math.PI/4);
-                    door(x-unit*.52,unit*.34,z+unit*1.08); door(x-unit*.52,unit*.34,z-unit*1.08);
-                    for(const level of [.72,1.12]) for(const dx of [.18,.86]){ win(x-unit*dx,unit*level,z+unit*1.08); win(x-unit*dx,unit*level,z-unit*1.08); win(x+unit*dx,unit*level,z+unit*1.08); win(x+unit*dx,unit*level,z-unit*1.08); }
-                    for(const level of [.72,1.12]) for(const dz of [-.58,.58]){ winSide(x+unit*1.08,unit*level,z+unit*dz); winSide(x-unit*1.08,unit*level,z+unit*dz); }
-                  }else if(style===2){
-                    box(wall,x,unit*1.02,z,unit*1.82,unit*1.90,unit*1.86);
-                    box('#eee5d0',x,unit*1.95,z,unit*1.70,unit*.12,unit*1.72);
-                    piece('cone',roof,x,unit*2.34,z,unit*2.20,unit*.58,unit*2.20,0,Math.PI/4);
-                    door(x,unit*.34,z+unit*.94); door(x,unit*.34,z-unit*.94);
-                    for(const level of [.72,1.12,1.52]){ win(x-unit*.56,unit*level,z+unit*.94); win(x+unit*.56,unit*level,z+unit*.94); win(x-unit*.56,unit*level,z-unit*.94); win(x+unit*.56,unit*level,z-unit*.94); }
-                    for(const level of [.82,1.32]){ winSide(x+unit*.94,unit*level,z-unit*.42); winSide(x+unit*.94,unit*level,z+unit*.42); winSide(x-unit*.94,unit*level,z-unit*.42); winSide(x-unit*.94,unit*level,z+unit*.42); }
-                  }else if(style===3){
-                    box(wall,x,unit*.92,z,unit*2.56,unit*1.68,unit*1.78);
-                    box('#e7dcc8',x,unit*1.82,z,unit*2.64,unit*.10,unit*1.84);
-                    box(trim,x-unit*.72,unit*2.05,z,unit*.34,unit*.34,unit*.34); box(trim,x+unit*.72,unit*2.05,z,unit*.34,unit*.34,unit*.34);
-                    door(x-unit*.46,unit*.34,z+unit*.88); door(x+unit*.46,unit*.34,z+unit*.88);
-                    door(x-unit*.46,unit*.34,z-unit*.88); door(x+unit*.46,unit*.34,z-unit*.88);
-                    for(const level of [.72,1.12]) for(const dx of [-1.06,-.34,.34,1.06]){ win(x+unit*dx,unit*level,z+unit*.88,.18,.16,.03); win(x+unit*dx,unit*level,z-unit*.88,.18,.16,.03); }
-                    for(const level of [.72,1.12]) for(const dz of [-.42,.42]){ winSide(x+unit*1.28,unit*level,z+unit*dz,.03,.16,.18); winSide(x-unit*1.28,unit*level,z+unit*dz,.03,.16,.18); }
-                  }else{
-                    box(wall,x-unit*.58,unit*.72,z,unit*1.05,unit*1.28,unit*1.92);
-                    box(wall,x+unit*.58,unit*.72,z,unit*1.05,unit*1.28,unit*1.92);
-                    piece('cone',roof,x-unit*.58,unit*1.66,z,unit*1.34,unit*.56,unit*2.36,0,Math.PI/4);
-                    piece('cone',roof,x+unit*.58,unit*1.66,z,unit*1.34,unit*.56,unit*2.36,0,Math.PI/4);
-                    door(x-unit*.58,unit*.34,z+unit*.96); door(x+unit*.58,unit*.34,z-unit*.96);
-                    for(const hx of [-.58,.58]){ for(const sign of [-1,1]){ win(x+unit*hx,unit*.82,z+unit*.96*sign); win(x+unit*hx,unit*.50,z+unit*.96*sign); } }
-                    for(const side of [-1,1]) for(const dz of [-.52,.52]){ winSide(x+unit*1.02*side,unit*.82,z+unit*dz); }
+                  // All local dimensions are in grid units, including windows and trim.
+                  const id=tile.houseModule, style=(id*7+Math.floor(id/12)*3)%8;
+                  const walls=['#edc598','#d38470','#79a6bd','#e7cf85','#527cae','#a38bbb','#8eaf91','#c5d2da'];
+                  const roofs=['#a94e35','#3c526d','#50756b','#874f3f','#304e73','#694f79'];
+                  const wall=walls[(id*5+Math.floor(id/12))%walls.length], roof=roofs[id%roofs.length];
+                  const B=(c,dx,y,dz,w,h,d,ry=0)=>box(c,x+dx*unit,y*unit,z+dz*unit,w*unit,h*unit,d*unit,ry);
+                  B('#ba9875',0,.10,0,2.92,.20,2.92);
+                  // Window frames project beyond the facade; glass is a smaller inset layer.
+                  function windowAt(cx,cz,y,side,w=.34,h=.40){
+                    const front=side<2, sign=side%2? -1:1;
+                    const panel=(c,offset,ww,hh,dd)=>front?B(c,cx,y,cz+sign*offset,ww,hh,dd):B(c,cx+sign*offset,y,cz,dd,hh,ww);
+                    panel('#344758',.025,w+.09,h+.09,.055);
+                    panel('#c8ebed',.064,w,h,.035);
+                    panel('#eff5e7',.087,.037,h,.025);
                   }
+                  function building(cx,cz,w,d,floors,c,pitched=false,balcony=false){
+                    const base=.22, story=.68, H=story*floors, top=base+H;
+                    B(c,cx,base+H/2,cz,w,H,d);
+                    B('#e9dfcf',cx,base+.08,cz,w+.045,.15,d+.045);
+                    for(let f=0;f<floors;f++){
+                      const y=base+f*story+.39;
+                      const nx=w>1.75?3:2, nz=d>1.75?3:2;
+                      for(let j=0;j<nx;j++)for(const sign of [1,-1]){
+                        const xx=cx+(j-(nx-1)/2)*w/(nx+0.5);
+                        if(f===0&&j===Math.floor(nx/2)&&sign===1)continue;
+                        windowAt(xx,cz+sign*d/2,y,sign===1?0:1,Math.min(.32,w/(nx+1)),.36);
+                      }
+                      for(let j=0;j<nz;j++)for(const sign of [1,-1])windowAt(cx+sign*w/2,cz+(j-(nz-1)/2)*d/(nz+.5),y,sign===1?2:3,Math.min(.32,d/(nz+1)),.36);
+                      if(balcony&&f>0){B('#eee7da',cx,base+f*story+.055,cz+d/2+.10,w*.83,.10,.25);B('#4a6579',cx,base+f*story+.20,cz+d/2+.19,w*.76,.18,.045);}
+                    }
+                    B('#364859',cx,base+.28,cz+d/2+.04,.31,.53,.065);
+                    B('#b5dbdf',cx,base+.37,cz+d/2+.083,.17,.22,.025);
+                    if(pitched){
+                      // Gabled roof: two sloping panels meeting at a ridge, with triangular end walls.
+                      const rw=w+.16, rd=d+.17, rise=.43, len=Math.hypot(rw/2,rise), tilt=Math.atan2(rise,rw/2);
+                      piece('box',roof,x+(cx-rw/4)*unit,(top+rise/2)*unit,z+cz*unit,len*unit,.10*unit,rd*unit,0,0,tilt);
+                      piece('box',roof,x+(cx+rw/4)*unit,(top+rise/2)*unit,z+cz*unit,len*unit,.10*unit,rd*unit,0,0,-tilt);
+                      piece('gable',c,x+cx*unit,top*unit,z+cz*unit,w*unit,rise*unit,d*unit);
+                      B('#805343',cx+w*.29,top+rise*.76,cz-.26,.19,.47,.20);
+                    }else{
+                      B('#e1e7e5',cx,top+.055,cz,w+.12,.14,d+.12);
+                      B('#617481',cx,top+.145,cz,w*.84,.05,d*.84);
+                      B('#e1e7e5',cx,top+.21,cz-d/2,w+.10,.15,.09);
+                      B('#e1e7e5',cx,top+.21,cz+d/2,w+.10,.15,.09);
+                      B('#e1e7e5',cx-w/2,top+.21,cz,.09,.15,d);
+                      B('#e1e7e5',cx+w/2,top+.21,cz,.09,.15,d);
+                      B('#879ba5',cx-w*.19,top+.29,cz-.18,w*.25,.28,.45);
+                    }
+                  }
+                  if(style===0)building(0,0,2.05,1.85,1,wall,true);
+                  else if(style===1)building(0,-.03,2.08,1.88,2,wall,true);
+                  else if(style===2)building(0,0,2.16,2.02,4,'#426fa5');
+                  else if(style===3)building(0,-.06,2.15,1.85,3,wall,false,true);
+                  else if(style===4){building(-.61,0,1.19,1.85,2,wall,true);building(.61,0,1.19,1.85,2,'#cf9b65',true);}
+                  else if(style===5){building(-.59,0,1.15,1.88,4,'#366a97');building(.59,0,1.15,1.88,3,'#658eab');}
+                  else if(style===6)building(0,0,2.08,1.90,2,'#ad765f');
+                  else building(0,0,1.92,1.96,5,'#6b859f');
                 }
                 if(tile?.type==='goal'){
                   box('#15551f',x,.03,z,wide*.98,.028,wide*.98);

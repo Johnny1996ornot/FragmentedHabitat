@@ -2096,7 +2096,7 @@
         </div>
 
         <footer>
-          VERSION 57 · WEBGL / SVG · GREAT HABITAT RACE<br /><button class="btn" id="history" hidden>Recent events</button>
+          VERSION 58 · WEBGL / SVG · GREAT HABITAT RACE<br /><button class="btn" id="history" hidden>Recent events</button>
         </footer><div id="shared-launch-wrap"><button id="shared-launch">Same Dispersal Capacity</button><button id="shared-help" aria-label="Same Dispersal Capacity rulebook">?</button></div>
       </aside>
       <section class="stage" aria-label="Square game board">
@@ -5876,6 +5876,8 @@
               const kind=override?.type||'ground';
               // Prototype center uses 121 ordinary interactive one-square cells.
               // No visual overlay or inherited giant default habitat.
+              if(kind==='house'&&override.houseAnchor)g.append(svg('text',{x:q.x,y:q.y+4*zoom,'font-size':42*zoom,'text-anchor':'middle','pointer-events':'none'},'🏠'));
+              if(kind==='goal'&&override.groveTree)tree(g,p,override.groveTree);
               if(kind==='tree'||(kind==='home'&&(!override.sharedHome||(Math.abs(override.dx)===5&&override.dz%3===0))))tree(g,p,.42);
               if(kind==='roundabout'){
                 const circle=svg('circle',{cx:q.x,cy:q.y,r:10*zoom,fill:'#397c55',stroke:'#f5dc88','stroke-width':2*zoom,'pointer-events':'none'});
@@ -6209,7 +6211,7 @@
                       tokens.findIndex((x) => x.owner === t.owner) === i,
                   );
             visibleTokens.forEach((t, i) => {
-              const off =
+              const off = raceStagePosition(t) || (
                 r === 0 && game.mode === "reverse"
                   ? {
                       x: -0.8 + (i % 4) * 0.55,
@@ -6220,7 +6222,7 @@
                     : {
                         x: -0.85 + (i % 4) * 0.55,
                         z: 0.2 + Math.floor(i / 4) * 0.55,
-                      };
+                      });
               sprite(
                 g,
                 game.players[t.owner].animal.toLowerCase().replace(/\s+/g, ""),
@@ -7063,6 +7065,7 @@ $("deck").onclick = () => openHand(game.active);
             queueCameraBoard();
           };
         $("view-reset").onclick = () => {
+          globalThis.FHCameraReset=(globalThis.FHCameraReset||0)+1;
           angle = panX = panY = viewRoll = 0;
           viewPitch = 58;
           zoom = 1;
@@ -7084,7 +7087,7 @@ $("deck").onclick = () => openHand(game.active);
           moveMode = !moveMode;
           $("move-board").setAttribute("aria-pressed", moveMode);
           $("rotation-help").textContent = moveMode
-            ? "Move mode: drag the board. Click again to rotate."
+            ? "Move mode: drag to select a viewing area. Click again to rotate around it."
             : "Drag ↔ turn · ↕ tilt · pinch to zoom";
           board();
         };
@@ -7122,8 +7125,8 @@ $("deck").onclick = () => openHand(game.active);
               );
             previousPinch = dist;
           } else if (moveMode || last.handle) {
-            panX += (dx * 1.85) / scale();
-            panY += (dy * 1.85) / scale();
+            panX += dx / scale();
+            panY += dy / scale();
           } else {
             angle -= dx * 0.35;
             viewPitch = Math.max(25, Math.min(85, viewPitch + dy * 0.3));
@@ -7628,7 +7631,7 @@ $("deck").onclick = () => openHand(game.active);
         function playComputerCard(g,owner,types){for(const type of types){const i=g.players[owner].hand.findIndex((c,i)=>c.type===type&&g.canCard(owner,i));if(i>=0){g.useCard(owner,i);return true;}}return false;}
         function computerAction(g,owner){const phase=g.phase,t=g.token, pending=g.tokens.find(t=>t.id===g.pending?.token);const moveTo=(opts,fn,animal=t)=>{const p=plan(g,animal,opts,1);return p?fn.call(g,p.r,p.s):false;};
           switch(phase){
-          case 'roll': {if(g.mode==='reverse'&&!g.animals().length&&g.canSpawn())return g.spawn();const slot=g.habitatPlots.findIndex(v=>v===null);if(g.mode!=='reverse'&&slot>=0&&g.player.food>0)return g.claimPlot(slot);g.aiVisited=new Set();g.aiActionUsed=false;return g.roll();}
+          case 'roll': {if(g.mode==='reverse'&&!g.animals().length&&g.canSpawn())return g.spawn();const slot=g.habitatPlots.findIndex(v=>v===null);if(!g.raceMode&&g.mode!=='reverse'&&slot>=0&&g.player.food>0)return g.claimPlot(slot);g.aiVisited=new Set();g.aiActionUsed=false;return g.roll();}
           case 'shared-action':
             if(!g.sharedUsed){if(playComputerCard(g,owner,['sprint','flight']))return true;if(g.tokens.some(v=>v.owner!==owner&&!v.out&&v.r>0)&&playComputerCard(g,owner,['block','landslide','flood','house','fertilizer','display']))return true;}
             return g.sharedBegin();
@@ -7686,7 +7689,7 @@ $("deck").onclick = () => openHand(game.active);
         const newCardTypes=new Set(['fight','display','landslide','burrow','fertilizer','house','flight','swim']);
         const preNew={canCard:GP.canCard,useCard:GP.useCard,neighbours:GP.neighbours,canContest:GP.canContest,roll:GP.roll,sharedNextMover:GP.sharedNextMover,move:GP.move};
         const sameTile=(a,b)=>key(a.r,a.s)===key(b.r,b.s);
-        function validSafeTile(g,p){return p.r<=RESOURCE&&!g.houseCells?.has(key(p.r,p.s))&&!g.floodAt(p.r,p.s)&&!g.predatorAt(p.r,p.s);}
+        function validSafeTile(g,p){return p.r<=RESOURCE&&!g.staticBlockedAt?.(p.r,p.s)&&!g.houseCells?.has(key(p.r,p.s))&&!g.floodAt(p.r,p.s)&&!g.predatorAt(p.r,p.s);}
         GP.fertilizerTargets=function(){const out=[];for(let r=0;r<=RESOURCE;r++)for(let s=0;s<this.laneSize(r);s++){
           const type=globalThis.FHTile(r,s)?.type;
           if(globalThis.FHPrototype.active?!['green','ground'].includes(type):!PREDATOR_LANES.includes(r))continue;
@@ -7714,7 +7717,7 @@ $("deck").onclick = () => openHand(game.active);
         const baseOdorTargets=GP.odorTargets;GP.odorTargets=function(...args){return baseOdorTargets.apply(this,args).filter(p=>!this.houseCells?.has(key(p.r,p.s)));};
         GP.canContest=function(enemy){if(this.displayOwners?.has(enemy.owner)||this.displayOwners?.has(this.active))return false;return preNew.canContest.call(this,enemy);};
         GP.neighbours=function(r,s,owner=this.active){if(this.phase==='move'&&this.swimToken===this.selected&&this.token?.owner===owner&&this.token.r===r&&key(r,this.token.s)===key(r,s))return this.rawNeighbours(r,s,owner).filter(p=>this.floodAt(p.r,p.s)?.kind!=='landslide');return preNew.neighbours.call(this,r,s,owner);};
-        GP.flightTargets=function(){const t=this.token;if(!t||t.out||t.settled||(!globalThis.FHPrototype.active&&t.r===0))return [];
+        GP.flightTargets=function(){const t=this.token;if(!t||t.out||t.settled||(this.raceMode&&this.isHome(t.r,t.s))||(!globalThis.FHPrototype.active&&t.r===0))return [];
           const a=squareCoordinate(t.r,t.s),out=[];for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){let crossed=false;for(let i=1;i<=2*(RESOURCE+SQUARE_HOME);i++){
             const p=squarePosition(a.x+i*dx,a.z+i*dz);if(p.r>RESOURCE)break;
             if(this.floodAt(p.r,p.s)||this.houseCells?.has(key(p.r,p.s))){crossed=true;continue;}
@@ -7877,7 +7880,13 @@ $("deck").onclick = () => openHand(game.active);
           const i=peers.indexOf(t), row=Math.floor(i/4), count=Math.min(4,peers.length-row*4);
           return {x:((i%4)-(count-1)/2)*.46,z:.45+row*.5};
         }
+        function raceStagePosition(t){
+          if(!game.raceMode||!game.isHome(t.r,t.s))return null;
+          const i=t.owner, u=SQUARE_UNIT;
+          return {x:(-20.25+Math.floor(i/4)*2.1)*u,z:(-20.45+(i%4)*.97)*u};
+        }
         function initialFacing(t,here){
+          if(game.raceMode)return Math.PI/2;
           let target;
           if(game.mode==='reverse') target={x:0,z:0};
           else if(globalThis.FHPrototype.active){
@@ -7946,11 +7955,12 @@ $("deck").onclick = () => openHand(game.active);
           const sunlight=new T.DirectionalLight(0xfff2d7,2.1);sunlight.position.set(-5,9,5);scene.add(sunlight);
           const fill=new T.DirectionalLight(0xb5dcff,.6);fill.position.set(6,4,-6);scene.add(fill);
           const camera=new T.OrthographicCamera(-6,6,5,-5,.1,100);
-          const geometries={box:new T.BoxGeometry(1,1,1),ball:new T.SphereGeometry(.5,10,8),cone:new T.ConeGeometry(.5,1,10),cyl:new T.CylinderGeometry(.5,.5,1,10),ring:new T.TorusGeometry(.5,.055,5,14)};
+          const geometries={box:new T.BoxGeometry(1,1,1),ball:new T.SphereGeometry(.5,10,8),cone:new T.ConeGeometry(.5,1,10),roof:new T.ConeGeometry(.7071,1,4),cyl:new T.CylinderGeometry(.5,.5,1,10),ring:new T.TorusGeometry(.5,.055,5,14)};
           const mat=new T.MeshStandardMaterial({roughness:.78,metalness:0});
           const obj=new T.Object3D(),color=new T.Color(), batches={};
           const meshes=[], labels=[], labelTextures=new Map();
           let lastState='',lastGame=null,lastWidth=0,lastHeight=0,raf=0;
+          let focusX=0,focusZ=0,lastPanX=0,lastPanY=0,lastReset=-1;
           const unit=SQUARE_UNIT, edge=(RESOURCE+SQUARE_HOME+.5)*unit;
           const protoActive=()=>globalThis.FHPrototype.active;
           function piece(kind,c,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0){
@@ -8098,30 +8108,20 @@ $("deck").onclick = () => openHand(game.active);
                 if(['food','rich'].includes(tile?.type))tree3(x,z,tile.type==='rich'?.95:.65,game.harvested.has(loc)?0:tile.type==='rich'?6:2);
                 if(tile?.type==='roundabout')piece('ring','#e8d389',x,.035,z,unit*.82,unit*.82,unit*.82,Math.PI/2);
                 if(tile?.type==='road'&&tile.axis){const vertical=tile.axis==='vertical'||tile.axis==='z';box('#f0d57d',x,.021,z,vertical?.024:unit*.78,.012,vertical?unit*.78:.024);}
-                if(tile?.type==='house'){
-                  const qx=Math.round(x/unit), qz=Math.round(z/unit);
-                  const isAnchor=((qx+21)%3===1)&&((qz+21)%3===1);
-                  if(isAnchor){
-                    box('#b89473',x,.035,z,unit*2.85,.05,unit*2.85);
-                    const palette=['#d8a46a','#c97d63','#9bbf7a','#d0bf73','#9cb2d9','#d69abb'];
-                    const picks=[0,1,2,3].map(i=>palette[(Math.abs(qx)+Math.abs(qz)+i)%palette.length]);
-                    const pts=[[-.55,-.45],[.55,-.45],[-.55,.45],[.55,.45]];
-                    pts.forEach(([ox,oz],i)=>{
-                      const hx=x+ox*unit, hz=z+oz*unit, hc=picks[i];
-                      box(hc,hx,.18,hz,unit*.62,.22,unit*.58);
-                      piece('cone','#875446',hx,.36,hz,unit*.48,.18,unit*.48,0,Math.PI/4);
-                      box('#6d4a35',hx,.14,hz+unit*.22,unit*.11,.12,.04);
-                      box('#f1e3c2',hx-unit*.15,.21,hz+unit*.22,unit*.14,.06,.03);
-                    });
-                  }
+                if(tile?.type==='house'&&tile.houseAnchor){
+                  const colors=['#e3b47e','#cf8577','#b2c993','#e3cf8d','#a9badb','#d8abc9'];
+                  const roofs=['#965445','#735b56','#657c6e','#a46542','#627383','#895c74'];
+                  const i=tile.houseModule%colors.length;
+                  box('#b89473',x,.045,z,unit*2.9,.07,unit*2.9);
+                  box(colors[i],x,unit*.70,z,unit*2.35,unit*1.30,unit*2.30);
+                  piece('roof',roofs[i],x,unit*1.80,z,unit*2.78,unit*.90,unit*2.78,0,Math.PI/4);
+                  box('#72513a',x,unit*.40,z+unit*1.16,unit*.48,unit*.78,.025);
+                  for(const dx of [-.73,.73])box('#fff0bd',x+unit*dx,unit*.84,z+unit*1.16,unit*.42,unit*.38,.025);
                 }
                 if(tile?.type==='goal'){
                   box('#15551f',x,.03,z,wide*.98,.028,wide*.98);
                   const qx=Math.round(x/unit), qz=Math.round(z/unit);
-                  const pattern=((qx+qz)%4+4)%4;
-                  if(pattern===0) tree3(x,z,1.15,0);
-                  else if(pattern===1) tree3(x,z,.96,0);
-                  else if(pattern===2) tree3(x,z,.78,0);
+                  if(tile.groveTree)tree3(x,z,tile.groveTree,0);
                 }
               }else{
                 if(r===0){for(let i=0;i<36;i++)plot((i%6-2.5)*.37,(Math.floor(i/6)-2.5)*.37,i,.37);for(const [tx,tz] of [[-1,-.9],[-.55,-1.15],[.2,-1.2],[.85,-.95],[1.15,-.3],[-1.2,.2]])tree3(tx,tz,1.25);}
@@ -8134,7 +8134,7 @@ $("deck").onclick = () => openHand(game.active);
             if(!custom)for(const officer of game.officers){const p=centre(officer.r,officer.s);piece('cyl','#326c9b',p.x,.12,p.z,.12,.24,.12);ball('#e4b590',p.x,.29,p.z,.13);piece('cyl','#284c73',p.x,.36,p.z,.16,.055,.16);}
             for(const pred of game.predators.filter(p=>p.on&&p.placed)){const p=centre(pred.r,pred.s);animal(pred.kind,p.x,p.z,.75,0,null,predatorFacing(pred),true);}
             const grouped=new Map();for(const t of game.tokens.filter(t=>!t.out)){const loc=key(t.r,t.s);const arr=grouped.get(loc)||[];arr.push(t);grouped.set(loc,arr);}
-            for(const arr of grouped.values())arr.forEach((t,i)=>{const p=centre(t.r,t.s),home=t.r===0&&!custom;const offset=home?centralDisplayOffset(t):{x:arr.length>1?(i-(arr.length-1)/2)*.15:0,z:0};const dx=offset.x,dz=offset.z;animal(game.players[t.owner].animal.toLowerCase().replace(/\s+/g, ""),p.x+dx,p.z+dz,home?1.05:.85,t.cargo,t.owner,animalFacing(t));});
+            for(const arr of grouped.values())arr.forEach((t,i)=>{const p=centre(t.r,t.s),home=t.r===0&&!custom;const offset=home?centralDisplayOffset(t):{x:arr.length>1?(i-(arr.length-1)/2)*.15:0,z:0};const dx=offset.x,dz=offset.z,stage=raceStagePosition(t);animal(game.players[t.owner].animal.toLowerCase().replace(/\s+/g, ""),stage?stage.x:p.x+dx,stage?stage.z:p.z+dz,stage?.x!==undefined?.62:home?1.05:.85,t.cargo,t.owner,stage?Math.PI/2:animalFacing(t));});
             for(const [kind,items] of Object.entries(batches)){const m=new T.InstancedMesh(geometries[kind],mat,items.length);items.forEach(([matrix,c],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,c);});m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;world.add(m);meshes.push(m);}
           }
           function draw(){
@@ -8144,11 +8144,16 @@ $("deck").onclick = () => openHand(game.active);
             const w=canvas.parentElement.clientWidth,h=canvas.parentElement.clientHeight;if(w<1||h<1)return;
             if(w!==lastWidth||h!==lastHeight){renderer.setSize(w,h,false);lastWidth=w;lastHeight=h;}
             const a=angle*Math.PI/180,tilt=viewPitch*Math.PI/180;
-            camera.position.set(Math.sin(a)*Math.cos(tilt)*20,Math.sin(tilt)*20,Math.cos(a)*Math.cos(tilt)*20);
-            camera.up.set(0,1,0);camera.lookAt(0,0,0);camera.rotateZ(-viewRoll*Math.PI/180);
             const span=13.3/zoom, aspect=w/h,halfH=Math.max(span/2,span/(2*aspect)),halfW=halfH*aspect;
-            const dx=panX/320*2*halfH,dy=panY/320*2*halfH;
-            camera.left=-halfW-dx;camera.right=halfW-dx;camera.top=halfH+dy;camera.bottom=-halfH+dy;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+            const reset=globalThis.FHCameraReset||0;
+            if(lastReset!==reset){focusX=focusZ=0;lastPanX=panX;lastPanY=panY;lastReset=reset;}
+            const sx=(panX-lastPanX)*2*halfH/850,sy=(panY-lastPanY)*2*halfH/850/Math.max(.42,Math.sin(tilt));
+            focusX+=-sx*Math.cos(a)+sy*Math.sin(a);
+            focusZ+=sx*Math.sin(a)+sy*Math.cos(a);
+            lastPanX=panX;lastPanY=panY;
+            camera.position.set(focusX+Math.sin(a)*Math.cos(tilt)*20,Math.sin(tilt)*20,focusZ+Math.cos(a)*Math.cos(tilt)*20);
+            camera.up.set(0,1,0);camera.lookAt(focusX,0,focusZ);camera.rotateZ(-viewRoll*Math.PI/180);
+            camera.left=-halfW;camera.right=halfW;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();camera.updateMatrixWorld();
             renderer.render(scene,camera);
           }
           // Exact ground-plane pick, independent of SVG and token occlusion.
@@ -8175,8 +8180,9 @@ $("deck").onclick = () => openHand(game.active);
           const launchWrap=$('shared-launch-wrap');
           if(launchWrap && !$('race-launch-wrap')){
             launchWrap.insertAdjacentHTML('afterend', `<div id="race-launch-wrap" style="margin-top:6px;display:flex;gap:5px;align-items:center;flex-wrap:wrap"><button id="race-launch" style="background:#cfe4b0;color:#102c25;border:0;border-radius:9px;padding:10px;font-weight:800">Great Habitat Race</button><button id="race-help" aria-label="Great Habitat Race rulebook" style="background:#cfe4b0;color:#102c25;border:0;border-radius:50%;padding:10px;font-weight:800">?</button></div>`);
-            document.body.insertAdjacentHTML('beforeend', `<dialog id="race-dialog" style="width:min(760px,95vw)"><div class="help-heading"><h2>Great Habitat Race</h2><button class="btn" data-close="race-dialog">Close ✕</button></div><p>Alternative modular race board using the same shared dispersal turn structure.</p><div class="actions"><button class="btn primary" id="race-start">Start Great Habitat Race</button><button class="btn" id="race-back-classic">Return to Classic</button></div><div class="rule-card"><h4>Goal</h4><p>Animals begin on the first outside path squares beside the starting habitat. Race to colonize the far habitat at the opposite end first.</p></div><div class="rule-card"><h4>Board</h4><p>Rows of small houses are impassable blockers. The green serpentine route remains at least four lanes wide. Floods, landslides and house construction cannot be placed if they would seal every path for any player.</p></div><div class="rule-card"><h4>Cards</h4><p>Use the same deck. Floods, predators and other disruption cards can slow opponents, but the game automatically rejects any placement that would fully block another player from reaching the destination.</p></div></dialog>`);
+            document.body.insertAdjacentHTML('beforeend', `<dialog id="race-dialog" style="width:min(760px,95vw)"><div class="help-heading"><h2>Great Habitat Race</h2><button class="btn" data-close="race-dialog">Close ✕</button></div><p>Alternative modular race board using the same shared dispersal turn structure.</p><div class="actions"><button class="btn primary" id="race-start">Start Great Habitat Race</button><button class="btn" id="race-back-classic">Return to Classic</button></div><div class="rule-card"><h4>Goal</h4><p>All animals wait inside the shared starting habitat. Their first counted step is onto any highlighted exit square outside the habitat. Race to colonize the far habitat at the opposite end first.</p></div><div class="rule-card"><h4>Board</h4><p>Rows of 3 × 3 houses are impassable blockers. The green serpentine route remains at least four lanes wide. Floods, landslides and house construction cannot be placed if they would seal every path for any player.</p></div><div class="rule-card"><h4>Cards</h4><p>Use the same deck. Floods, predators and other disruption cards can slow opponents, but the game automatically rejects any placement that would fully block another player from reaching the destination.</p></div></dialog>`);
             $('race-launch').onclick=$('race-help').onclick=()=>$('race-dialog').showModal();
+            $('race-dialog').querySelector('[data-close]').onclick=()=>$('race-dialog').close();
             $('race-back-classic').onclick=()=>{ if($('race-dialog').open) $('race-dialog').close(); startShared(false); };
           }
 
@@ -8190,12 +8196,18 @@ $("deck").onclick = () => openHand(game.active);
             setArea(tiles,-21,-21,-17,-17,{type:'home',sharedHome:true});
             // Destination habitat: bottom-right.
             setArea(tiles,14,11,21,21,{type:'goal'});
-            // Horizontal impassable house strips in a serpentine pattern.
-            setArea(tiles,-21,-16,14,-14,{type:'house'});
-            setArea(tiles,-14,-8,21,-6,{type:'house'});
-            setArea(tiles,-21,0,14,2,{type:'house'});
-            setArea(tiles,-14,8,21,10,{type:'house'});
-            const homes=[[-16,-20],[-16,-19],[-16,-18],[-16,-17],[-15,-20],[-15,-19],[-15,-18],[-15,-17]].map(([x,z])=>squarePosition(x,z));
+            for(const [x,z,k] of [[15,12,1.12],[19,12,.78],[17,15,1.28],[20,16,.90],[15,18,.85],[18,20,1.18],[21,20,.73]])tiles[cellId(x,z)].groveTree=k;
+            // One house model and one logical 3x3 footprint per module.
+            let module=0;
+            for(const [left,z] of [[-21,-16],[-14,-8],[-21,0],[-14,8]]){
+              for(let x=left;x<left+36;x+=3){
+                const id=module++;
+                for(let dz=0;dz<3;dz++)for(let dx=0;dx<3;dx++)
+                  tiles[cellId(x+dx,z+dz)]={type:'house',houseModule:id,houseAnchor:dx===1&&dz===1};
+              }
+            }
+            // A shared logical base, independent of the eight display positions.
+            const homes=Array.from({length:8},()=>squarePosition(-19,-19));
             return {tiles,homes};
           }
           function resetRaceFlags(){ proto.raceMode=false; proto.goalCells=null; }
@@ -8204,9 +8216,9 @@ $("deck").onclick = () => openHand(game.active);
           const oldStartShared=startShared;
           startShared=function(shared){ resetRaceFlags(); return oldStartShared(shared); };
 
-          function startGreatHabitatRace(){
+          function startGreatHabitatRace(playerCount){
             const preset=buildRacePreset();
-            const players=Math.max(2,game.players.length);
+            const players=Math.max(2,Math.min(8,Number(playerCount)||game.players.length));
             if(!preservedDefaultGame && !proto.active) preservedDefaultGame=game;
             proto.tiles=structuredClone(preset.tiles);
             proto.playTiles=structuredClone(preset.tiles);
@@ -8217,6 +8229,8 @@ $("deck").onclick = () => openHand(game.active);
             game.shared=true;
             game.sharedLeader=game.active;
             game.raceMode=true;
+            game.habitatPlots.fill(null);
+            proto.raceMode=true;
             game.tokens.forEach(token=>{const home=preset.homes[token.owner]||preset.homes[0];token.r=home.r;token.s=home.s;token.customHomeInitialized=true;});
             for(const token of game.tokens){
               const logical=centre(token.r,token.s);
@@ -8225,12 +8239,18 @@ $("deck").onclick = () => openHand(game.active);
             defaultResources=game.resourceSpaces.slice();
             defaultRich=new Set(game.goldenSpaces);
             applyPrototypeResources();
-            game.record('Great Habitat Race: shared dispersal mode on a twisting modular board. Be the first to colonize the far habitat. Rows of small houses are impassable. Placements that would remove every route are illegal.');
+            game.record('Great Habitat Race: shared dispersal mode on a twisting modular board. Be the first to colonize the far habitat. Rows of 3 × 3 houses are impassable. Placements that would remove every route are illegal.');
             if($('race-dialog').open) $('race-dialog').close();
             if($('shared-dialog').open) $('shared-dialog').close();
             render();
           }
-          if($('race-start')) $('race-start').onclick=startGreatHabitatRace;
+          if($('race-start')) $('race-start').onclick=()=>startGreatHabitatRace();
+          const reset58=$('confirm-reset').onclick,settings58=$('apply-settings').onclick,deploy58=$('prototype-deploy').onclick;
+          $('confirm-reset').onclick=()=>{if(game.raceMode&&!requestedMode){$('reset-dialog').close();return startGreatHabitatRace();}if(game.raceMode){resetRaceFlags();proto.active=false;}return reset58();};
+          $('apply-settings').onclick=()=>{if(game.raceMode&&$('mode-select').value==='classic'&&!$('colonization-opener').checked){$('settings-dialog').close();return startGreatHabitatRace(Number($('player-count').value));}if(game.raceMode){resetRaceFlags();proto.active=false;}return settings58();};
+          $('prototype-deploy').onclick=()=>{const previous=game;const result=deploy58();if(game!==previous)resetRaceFlags();return result;};
+          const claim58=GP.claimPlot;GP.claimPlot=function(...args){return this.raceMode?false:claim58.apply(this,args);};
+
 
           // Visuals for new prototype tile types.
           const oldShape=shape;
@@ -8263,13 +8283,12 @@ $("deck").onclick = () => openHand(game.active);
           GP.pathToGoalExists=function(origins,extraBlocked){
             const blocked = extraBlocked || new Set();
             const queue=[]; const seen=new Set();
-            const passable=(p)=>p&&p.r<=RESOURCE&&!blocked.has(key(p.r,p.s))&&!this.staticBlockedAt(p.r,p.s)&&!this.houseCells?.has(key(p.r,p.s))&&!this.floodAt(p.r,p.s);
+            const passable=(p)=>p&&p.r<=RESOURCE&&!blocked.has(key(p.r,p.s))&&!this.staticBlockedAt(p.r,p.s)&&!this.houseCells?.has(key(p.r,p.s))&&!this.floodAt(p.r,p.s)&&!this.predatorAt(p.r,p.s);
             for(const origin of origins){ if(!origin) continue; const ok=passable(origin)||this.isHome(origin.r,origin.s)||this.isRaceGoal(origin.r,origin.s); if(!ok) continue; queue.push(origin); seen.add(key(origin.r,origin.s)); if(this.isRaceGoal(origin.r,origin.s)) return true; }
             while(queue.length){
               const cur=queue.shift();
               const c=squareCoordinate(cur.r,cur.s);
-              for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
-                const nxt=squarePosition(c.x+dx,c.z+dz);
+              for(const nxt of this.rawNeighbours(cur.r,cur.s)){
                 if(nxt.r>RESOURCE) continue;
                 const k=key(nxt.r,nxt.s);
                 if(seen.has(k)) continue;
@@ -8296,7 +8315,10 @@ $("deck").onclick = () => openHand(game.active);
             return prevCollect.call(this,t);
           };
           const prevRawNeighbours=GP.rawNeighbours;
-          GP.rawNeighbours=function(...args){ return prevRawNeighbours.apply(this,args).filter(p=>!this.staticBlockedAt(p.r,p.s)); };
+          GP.rawNeighbours=function(r,s,owner=this.active){
+            if(this.raceMode&&this.isHome(r,s))return [-21,-20,-19,-18,-17].map(z=>squarePosition(-16,z)).filter(p=>!this.houseCells.has(key(p.r,p.s))&&!this.staticBlockedAt(p.r,p.s));
+            return prevRawNeighbours.call(this,r,s,owner).filter(p=>!this.staticBlockedAt(p.r,p.s)&&(!this.raceMode||!this.isHome(p.r,p.s)));
+          };
           const prevFloodCells=GP.floodCells;
           GP.floodCells=function(r,s){
             const cells=prevFloodCells.call(this,r,s);

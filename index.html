@@ -2096,7 +2096,7 @@
         </div>
 
         <footer>
-          VERSION 61 · WEBGL / SVG · GREAT HABITAT RACE<br /><button class="btn" id="history" hidden>Recent events</button>
+          VERSION 62 · WEBGL / SVG · GREAT HABITAT RACE<br /><button class="btn" id="history" hidden>Recent events</button>
         </footer><div id="shared-launch-wrap"><button id="shared-launch">Same Dispersal Capacity</button><button id="shared-help" aria-label="Same Dispersal Capacity rulebook">?</button></div>
       </aside>
       <section class="stage" aria-label="Square game board">
@@ -7617,10 +7617,10 @@ $("deck").onclick = () => openHand(game.active);
         function risk(g,p){let score=g.houseCells?.has(key(p.r,p.s))?0:g.roadAt(p.r,p.s)?2:isGreen(g,p)?1.1:0;const a=squareCoordinate(p.r,p.s);if(g.predatorAt(p.r,p.s))score+=20;else if(g.predators.some(v=>{const b=squareCoordinate(v.r,v.s);return Math.max(Math.abs(a.x-b.x),Math.abs(a.z-b.z))<=1;}))score+=2.5;if(!globalThis.FHPrototype.active&&p.r===ISLAND&&g.officers.some(v=>v.s===p.s))score+=8;return score;}
         function goal(g,t,p){if(g.mode==='reverse')return p.r===0?1:0;if(t.cargo||t.loaded)return g.isHome(p.r,p.s,t.owner)?1:0;const proto=globalThis.FHPrototype.active, tile=globalThis.FHTile(p.r,p.s);if(g.harvested.has(proto?key(p.r,p.s):p.s))return 0;if(proto)return tile?.type==='rich'?2:tile?.type==='food'?1:0;return p.r===RESOURCE&&g.resourceSpaces.includes(p.s)?(g.goldenSpaces.has(p.s)?2:1):0;}
         // Weighted graph search: legal first steps, accessible destinations, risk at this turn's landing.
-        function plan(g,t,options,budget=1){if(!t||!options.length)return null;const start=key(t.r,t.s), seen=new Map([[start,0]]), queue=[];let best=null,bestScore=Infinity;const visited=g.aiVisited||new Set();
-          const insert=(p,first,cost,depth)=>{const k=key(p.r,p.s);if(cost>=(seen.get(k)??Infinity))return;seen.set(k,cost);queue.push({p,first,cost,depth});};
+        function plan(g,t,options,budget=1){if(!t||!options.length)return null;if(g.raceMode)return racePlan62(g,t,options,budget);const start=key(t.r,t.s), seen=new Map([[start,0]]), queue=[];let best=null,bestScore=Infinity;const visited=g.aiVisited||new Set();
+          const insert=(p,first,cost,depth)=>{const k=key(p.r,p.s);if(cost>=(seen.get(k)??Infinity))return;seen.set(k,cost);heapPush62(queue,{p,first,cost,depth});};
           for(const p of options)insert(p,p,1+risk(g,p)*(budget===1?1.5:.12)+(visited.has(key(p.r,p.s))?2:0)+(g.occupied(p.r,p.s,[t.id])?3:0),1);
-          while(queue.length){queue.sort((a,b)=>b.cost-a.cost);const node=queue.pop();if(node.cost!==seen.get(key(node.p.r,node.p.s)))continue;const v=goal(g,t,node.p);if(v){const score=node.cost-(v===2?1.2:0);if(score<bestScore){bestScore=score;best=node.first;}if(node.cost>bestScore+2)break;}
+          while(queue.length){const node=heapPop62(queue);if(node.cost!==seen.get(key(node.p.r,node.p.s)))continue;const v=goal(g,t,node.p);if(v){const score=node.cost-(v===2?1.2:0);if(score<bestScore){bestScore=score;best=node.first;}if(node.cost>bestScore+2)break;}
             if(node.depth>65||node.cost>bestScore+3)continue;
             for(const p of g.neighbours(node.p.r,node.p.s,t.owner)){if(g.predatorAt(p.r,p.s)||g.occupied(p.r,p.s,[t.id]))continue;const landing=node.depth+1===budget;insert(p,node.first,node.cost+1+risk(g,p)*(landing?1.5:.12),node.depth+1);}
           }
@@ -7628,7 +7628,7 @@ $("deck").onclick = () => openHand(game.active);
         }
         function targetScore(g,p,owner){const a=squareCoordinate(p.r,p.s);let score=0;for(const t of g.tokens.filter(t=>!t.out&&!t.settled)){const b=squareCoordinate(t.r,t.s),d=Math.abs(a.x-b.x)+Math.abs(a.z-b.z);if(!globalThis.FHPrototype.active&&t.r===0)continue;score+=(t.owner===owner?-2:1+g.plotScore(t.owner)/12)*Math.max(0,7-d)*(t.cargo?1.5:1);}return score;}
         const choose=(items,score)=>items.slice().sort((a,b)=>score(b)-score(a))[0];
-        function playComputerCard(g,owner,types){for(const type of types){const i=g.players[owner].hand.findIndex((c,i)=>c.type===type&&g.canCard(owner,i));if(i>=0){g.useCard(owner,i);return true;}}return false;}
+        function playComputerCard(g,owner,types){for(const type of types){const i=g.players[owner].hand.findIndex((c,i)=>c.type===type&&g.canCard(owner,i));if(i>=0){if(g.useCard(owner,i)!==false)return true;}}return false;}
         function computerAction(g,owner){const phase=g.phase,t=g.token, pending=g.tokens.find(t=>t.id===g.pending?.token);const moveTo=(opts,fn,animal=t)=>{const p=plan(g,animal,opts,1);return p?fn.call(g,p.r,p.s):false;};
           switch(phase){
           case 'roll': {if(g.mode==='reverse'&&!g.animals().length&&g.canSpawn())return g.spawn();const slot=g.habitatPlots.findIndex(v=>v===null);if(!g.raceMode&&g.mode!=='reverse'&&slot>=0&&g.player.food>0)return g.claimPlot(slot);g.aiVisited=new Set();g.aiActionUsed=false;return g.roll();}
@@ -7961,13 +7961,14 @@ $("deck").onclick = () => openHand(game.active);
           const mat=new T.MeshStandardMaterial({roughness:.78,metalness:0});
           const obj=new T.Object3D(),color=new T.Color(), batches={};
           const meshes=[], labels=[], labelTextures=new Map();
+          const staticRaceMeshes=[];let staticRaceGame=null,staticRaceTiles=null;let batchTarget=batches;
           let lastState='',lastGame=null,lastWidth=0,lastHeight=0,raf=0;
           let focusX=0,focusZ=0,lastPanX=0,lastPanY=0,lastReset=-1;
           const unit=SQUARE_UNIT, edge=(RESOURCE+SQUARE_HOME+.5)*unit;
           const protoActive=()=>globalThis.FHPrototype.active;
           function piece(kind,c,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0){
             obj.position.set(x,y,z);obj.scale.set(sx,sy,sz);obj.rotation.set(rx,ry,rz);obj.updateMatrix();
-            (batches[kind]??=[]).push([obj.matrix.clone(),color.set(c).clone()]);
+            (batchTarget[kind]??=[]).push([obj.matrix.clone(),color.set(c).clone()]);
           }
           function ball(c,x,y,z,a,b=a,d=a,rx=0,ry=0,rz=0){piece('ball',c,x,y,z,a,b,d,rx,ry,rz);}
           function box(c,x,y,z,a,b,d,ry=0){piece('box',c,x,y,z,a,b,d,0,ry);}
@@ -8083,6 +8084,10 @@ $("deck").onclick = () => openHand(game.active);
             for(const m of meshes){world.remove(m);m.dispose();}meshes.length=0;
             for(const l of labels){world.remove(l);l.material.dispose();}labels.length=0;
             for(const k of Object.keys(batches))delete batches[k];
+            const raceTiles=game.raceMode&&protoActive()?(globalThis.FHPrototype.playTiles||globalThis.FHPrototype.tiles):null;
+            const rebuildStatic=staticRaceGame!==game||staticRaceTiles!==raceTiles;
+            if(rebuildStatic){for(const m of staticRaceMeshes){world.remove(m);m.dispose();}staticRaceMeshes.length=0;staticRaceGame=game;staticRaceTiles=raceTiles;}
+            const staticBatches={};batchTarget=batches;
             box('#294e40',0,-.24,0,edge*2+.12,.46,edge*2+.12);
             const possible=threeTargets(),legal=new Set(possible.filter(p=>p.r<=RESOURCE).map(p=>key(p.r,p.s)));
             const danger=new Set();for(const pred of game.predators.filter(p=>p.on&&p.placed)){const q=squareCoordinate(pred.r,pred.s);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const a=squarePosition(q.x+dx,q.z+dz);if(a.r<=RESOURCE)danger.add(key(a.r,a.s));}}
@@ -8110,7 +8115,8 @@ $("deck").onclick = () => openHand(game.active);
                 if(['food','rich'].includes(tile?.type))tree3(x,z,tile.type==='rich'?.95:.65,game.harvested.has(loc)?0:tile.type==='rich'?6:2);
                 if(tile?.type==='roundabout')piece('ring','#e8d389',x,.035,z,unit*.82,unit*.82,unit*.82,Math.PI/2);
                 if(tile?.type==='road'&&tile.axis){const vertical=tile.axis==='vertical'||tile.axis==='z';box('#f0d57d',x,.021,z,vertical?.024:unit*.78,.012,vertical?unit*.78:.024);}
-                if(tile?.type==='house'&&tile.houseAnchor){
+                if(tile?.type==='house'&&tile.houseAnchor&&(!raceTiles||rebuildStatic)){
+                  if(raceTiles)batchTarget=staticBatches;
                   // All local dimensions are in grid units, including windows and trim.
                   const id=tile.houseModule, style=(id*7+Math.floor(id/12)*3)%8;
                   const walls=['#edc598','#d38470','#79a6bd','#e7cf85','#527cae','#a38bbb','#8eaf91','#c5d2da'];
@@ -8168,6 +8174,7 @@ $("deck").onclick = () => openHand(game.active);
                   else if(style===5){building(-.59,0,1.15,1.88,4,'#366a97');building(.59,0,1.15,1.88,3,'#658eab');}
                   else if(style===6)building(0,0,2.08,1.90,2,'#ad765f');
                   else building(0,0,1.92,1.96,5,'#6b859f');
+                  batchTarget=batches;
                 }
                 if(tile?.type==='goal'){
                   box('#15551f',x,.03,z,wide*.98,.028,wide*.98);
@@ -8186,7 +8193,7 @@ $("deck").onclick = () => openHand(game.active);
             for(const pred of game.predators.filter(p=>p.on&&p.placed)){const p=centre(pred.r,pred.s);animal(pred.kind,p.x,p.z,.75,0,null,predatorFacing(pred),true);}
             const grouped=new Map();for(const t of game.tokens.filter(t=>!t.out)){const loc=key(t.r,t.s);const arr=grouped.get(loc)||[];arr.push(t);grouped.set(loc,arr);}
             for(const arr of grouped.values())arr.forEach((t,i)=>{const p=centre(t.r,t.s),home=t.r===0&&!custom;const offset=home?centralDisplayOffset(t):{x:arr.length>1?(i-(arr.length-1)/2)*.15:0,z:0};const dx=offset.x,dz=offset.z,stage=raceStagePosition(t);animal(game.players[t.owner].animal.toLowerCase().replace(/\s+/g, ""),stage?stage.x:p.x+dx,stage?stage.z:p.z+dz,stage?.x!==undefined?.62:home?1.05:.85,t.cargo,t.owner,stage?Math.PI/2:animalFacing(t));});
-            for(const [kind,items] of Object.entries(batches)){const m=new T.InstancedMesh(geometries[kind],mat,items.length);items.forEach(([matrix,c],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,c);});m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;world.add(m);meshes.push(m);}
+            for(const [source,dest] of [[batches,meshes],[staticBatches,staticRaceMeshes]])for(const [kind,items] of Object.entries(source)){const m=new T.InstancedMesh(geometries[kind],mat,items.length);items.forEach(([matrix,c],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,c);});m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;world.add(m);dest.push(m);}
           }
           function draw(){
             // Camera-only input reuses all scene meshes.
@@ -8210,7 +8217,7 @@ $("deck").onclick = () => openHand(game.active);
           // Exact ground-plane pick, independent of SVG and token occlusion.
           const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0),point=new T.Vector3();
           canvas.addEventListener('click',e=>{
-            if(suppressClick||moveMode||rolling||isComputer(decisionOwner(game)))return;
+            if(suppressClick||moveMode||rolling||(!computerPaused&&isComputer(decisionOwner(game))))return;
             const rect=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2),camera);
             if(!ray.ray.intersectPlane(plane,point))return;
             const x=Math.round(point.x/unit),z=Math.round(point.z/unit);
@@ -8434,6 +8441,73 @@ $("deck").onclick = () => openHand(game.active);
             return baseHomeFor55.call(this, owner);
           };
         })();
+
+
+        // v62: bounded AI search, cached race connectivity, persistent urban meshes.
+        function heapPush62(h,node){let i=h.length;h.push(node);while(i){const p=(i-1)>>1;if(h[p].cost<=node.cost)break;h[i]=h[p];i=p;}h[i]=node;}
+        function heapPop62(h){const first=h[0],last=h.pop();if(h.length){let i=0;while(2*i+1<h.length){let c=2*i+1;if(c+1<h.length&&h[c+1].cost<h[c].cost)c++;if(h[c].cost>=last.cost)break;h[i]=h[c];i=c;}h[i]=last;}return first;}
+        const raceCache62=new WeakMap();
+        function raceGrid62(g){
+          const tiles=globalThis.FHPrototype.playTiles||globalThis.FHPrototype.tiles;
+          let c=raceCache62.get(g);
+          if(c&&c.tiles===tiles)return c;
+          const W=2*(RESOURCE+SQUARE_HOME)+1,N=W*W,R=(W-1)/2;
+          const points=[], ids=new Map(), types=[], incoming=Array.from({length:N},()=>[]), goals=[], homes=[];
+          for(let z=-R;z<=R;z++)for(let x=-R;x<=R;x++){
+            const p=squarePosition(x,z),i=points.length;points.push(p);ids.set(key(p.r,p.s),i);types.push(globalThis.FHTile(p.r,p.s)?.type);if(types[i]==='goal')goals.push(i);if(types[i]==='home')homes.push(i);
+          }
+          const exits=[-21,-20,-19,-18,-17].map(z=>(z+R)*W+(-16+R));
+          for(let i=0;i<N;i++){
+            if(types[i]==='house'||types[i]==='wall')continue;
+            if(types[i]==='home'){for(const j of exits)incoming[j].push(i);continue;}
+            const x=i%W,z=(i/W)|0;
+            for(const j of [x>0?i-1:-1,x<W-1?i+1:-1,z>0?i-W:-1,z<W-1?i+W:-1])if(j>=0&&!['house','wall','home'].includes(types[j]))incoming[j].push(i);
+          }
+          c={tiles,W,N,points,ids,types,incoming,goals,homes,stamp:null,targets:new Map()};raceCache62.set(g,c);return c;
+        }
+        function raceState62(g){
+          const c=raceGrid62(g);
+          // All mutations affecting candidate legality are included; changing camera or phase does not invalidate results.
+          const stamp=JSON.stringify([g.round,[...g.houseCells],g.floods,g.predators.map(p=>[p.r,p.s,p.on,p.placed]),g.tokens.map(t=>[t.id,t.owner,t.r,t.s,t.out,t.settled]),g.players.map(p=>p.eliminated),g.houseMoving?.r,g.houseMoving?.s]);
+          if(c.stamp===stamp)return c;
+          c.stamp=stamp;c.targets.clear();c.blocked=new Uint8Array(c.N);
+          const id=p=>c.ids.get(key(p.r,p.s));
+          const mark=p=>{const i=id(p);if(i!==undefined)c.blocked[i]=1;};
+          for(const k of g.houseCells){const i=c.ids.get(k);if(i!==undefined)c.blocked[i]=1;}
+          for(const f of g.floods)if(f.until>g.round)for(const p of f.cells)mark(p);
+          for(const p of g.predators)if(p.on&&p.placed)mark(p);
+          c.origins=[];for(const player of g.players){if(player.eliminated&&!g.animals(player.id).length&&!g.settlers(player.id).length)continue;const list=g.raceOrigins(player.id).map(id).filter(i=>i!==undefined);c.origins.push(list);}
+          c.distance=new Int16Array(c.N);c.queue=new Int32Array(c.N);c.trialDistance=new Int16Array(c.N);
+          raceDistances62(c,c.blocked,c.distance);return c;
+        }
+        function raceDistances62(c,blocked,dist){
+          dist.fill(-1);let head=0,tail=0;const q=c.queue;
+          for(const i of c.goals)if(!blocked[i]){dist[i]=0;q[tail++]=i;}
+          while(head<tail){const i=q[head++],d=dist[i]+1;for(const j of c.incoming[i])if(!blocked[j]&&dist[j]<0){dist[j]=d;q[tail++]=j;}}
+          return dist;
+        }
+        function racePlan62(g,t,options,budget){
+          const c=raceState62(g),visited=g.aiVisited||new Set();let best=options[0],bestScore=Infinity;
+          for(const p of options){const i=c.ids.get(key(p.r,p.s)),d=i===undefined?-1:c.distance[i];const score=(d<0?10000:d)+risk(g,p)*(budget===1?1.5:.20)+(visited.has(key(p.r,p.s))?3:0)+(g.occupied(p.r,p.s,[t.id])?2:0);if(score<bestScore){bestScore=score;best=p;}}
+          return best;
+        }
+        const originalRaceSafe62=GP.racePlacementSafe;
+        GP.racePlacementSafe=function(cells){
+          if(!this.raceMode||!globalThis.FHPrototype.active)return originalRaceSafe62.call(this,cells);
+          const c=raceState62(this),blocked=c.blocked.slice();
+          for(const p of cells||[]){const i=c.ids.get(key(p.r,p.s));if(i!==undefined)blocked[i]=1;}
+          const dist=raceDistances62(c,blocked,c.trialDistance);
+          return c.origins.every(origins=>origins.some(i=>dist[i]>=0));
+        };
+        // Cache complete legal target lists; final placement still rechecks the rule.
+        for(const name of ['floodTargets','houseTargets']){
+          const old=GP[name];GP[name]=function(){
+            if(!this.raceMode||!globalThis.FHPrototype.active)return old.call(this);
+            const c=raceState62(this),k=name+'|'+(this.hazardKind||'flood')+'|'+!!this.landslideVertical;
+            if(!c.targets.has(k))c.targets.set(k,old.call(this));return c.targets.get(k);
+          };
+        }
+        // The renderer and computer may ask about the same card repeatedly, but the search above is cached.
 
         render();
         initThree();

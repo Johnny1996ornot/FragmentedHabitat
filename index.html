@@ -2096,7 +2096,7 @@
         </div>
 
         <footer>
-          VERSION 55 · WEBGL / SVG · GREAT HABITAT RACE<br /><button class="btn" id="history" hidden>Recent events</button>
+          VERSION 56 · WEBGL / SVG · GREAT HABITAT RACE<br /><button class="btn" id="history" hidden>Recent events</button>
         </footer><div id="shared-launch-wrap"><button id="shared-launch">Same Dispersal Capacity</button><button id="shared-help" aria-label="Same Dispersal Capacity rulebook">?</button></div>
       </aside>
       <section class="stage" aria-label="Square game board">
@@ -8099,18 +8099,21 @@ $("deck").onclick = () => openHand(game.active);
                 if(tile?.type==='roundabout')piece('ring','#e8d389',x,.035,z,unit*.82,unit*.82,unit*.82,Math.PI/2);
                 if(tile?.type==='road'&&tile.axis){const vertical=tile.axis==='vertical'||tile.axis==='z';box('#f0d57d',x,.021,z,vertical?.024:unit*.78,.012,vertical?unit*.78:.024);}
                 if(tile?.type==='house'){
-                  box('#d7d4ca',x,.07,z,wide*.94,.10,wide*.94);
-                  box('#7e7464',x,.17,z-wide*.32,wide*.92,.03,.05);
-                  box('#7e7464',x,.27,z+wide*.05,wide*.92,.03,.05);
-                  box('#7e7464',x,.37,z+wide*.32,wide*.92,.03,.05);
-                  for(const fx of [-.34,0,.34]){ box('#6f6658',x+wide*fx,.27,z,.05,.34,.05); }
+                  const palette=['#d8a46a','#c97d63','#9bbf7a','#d0bf73','#9cb2d9','#d69abb'];
+                  const hc=palette[(Math.abs(Math.round(x*10))+Math.abs(Math.round(z*10)))%palette.length];
+                  box('#a78c73',x,.035,z,wide*.95,.05,wide*.95);
+                  box(hc,x,.18,z,wide*.54,.22,wide*.48);
+                  piece('cone','#875446',x,.36,z,wide*.42,.18,wide*.42,0,Math.PI/4);
+                  box('#6d4a35',x,.14,z+wide*.18,wide*.10,.12,.04);
+                  box('#f1e3c2',x-wide*.14,.21,z+wide*.18,wide*.12,.06,.03);
                 }
                 if(tile?.type==='goal'){
                   box('#15551f',x,.03,z,wide*.98,.028,wide*.98);
-                  const sx=(Math.abs(x*1000)+Math.abs(z*1000))%3;
-                  if(sx===0) tree3(x,z,.68,3);
-                  else if(sx===1) tree3(x,z,.82,4);
-                  else tree3(x,z,.56,2);
+                  const qx=Math.round(x/unit), qz=Math.round(z/unit);
+                  const pattern=((qx+qz)%4+4)%4;
+                  if(pattern===0) tree3(x,z,1.05,0);
+                  else if(pattern===1) tree3(x,z,.92,0);
+                  else if(pattern===2) tree3(x,z,.78,0);
                 }
               }else{
                 if(r===0){for(let i=0;i<36;i++)plot((i%6-2.5)*.37,(Math.floor(i/6)-2.5)*.37,i,.37);for(const [tx,tz] of [[-1,-.9],[-.55,-1.15],[.2,-1.2],[.85,-.95],[1.15,-.3],[-1.2,.2]])tree3(tx,tz,1.25);}
@@ -8164,7 +8167,7 @@ $("deck").onclick = () => openHand(game.active);
           const launchWrap=$('shared-launch-wrap');
           if(launchWrap && !$('race-launch-wrap')){
             launchWrap.insertAdjacentHTML('afterend', `<div id="race-launch-wrap" style="margin-top:6px;display:flex;gap:5px;align-items:center;flex-wrap:wrap"><button id="race-launch" style="background:#cfe4b0;color:#102c25;border:0;border-radius:9px;padding:10px;font-weight:800">Great Habitat Race</button><button id="race-help" aria-label="Great Habitat Race rulebook" style="background:#cfe4b0;color:#102c25;border:0;border-radius:50%;padding:10px;font-weight:800">?</button></div>`);
-            document.body.insertAdjacentHTML('beforeend', `<dialog id="race-dialog" style="width:min(760px,95vw)"><div class="help-heading"><h2>Great Habitat Race</h2><button class="btn" data-close="race-dialog">Close ✕</button></div><p>Alternative modular race board using the same shared dispersal turn structure.</p><div class="actions"><button class="btn primary" id="race-start">Start Great Habitat Race</button><button class="btn" id="race-back-classic">Return to Classic</button></div><div class="rule-card"><h4>Goal</h4><p>Start from the habitat at one end and be the first player to colonize the far habitat at the opposite end.</p></div><div class="rule-card"><h4>Board</h4><p>Gray strips are impassable fences. The green serpentine route remains at least four lanes wide. Floods, landslides and house construction cannot be placed if they would seal every path for any player.</p></div><div class="rule-card"><h4>Cards</h4><p>Use the same deck. Floods, predators and other disruption cards can slow opponents, but the game automatically rejects any placement that would fully block another player from reaching the destination.</p></div></dialog>`);
+            document.body.insertAdjacentHTML('beforeend', `<dialog id="race-dialog" style="width:min(760px,95vw)"><div class="help-heading"><h2>Great Habitat Race</h2><button class="btn" data-close="race-dialog">Close ✕</button></div><p>Alternative modular race board using the same shared dispersal turn structure.</p><div class="actions"><button class="btn primary" id="race-start">Start Great Habitat Race</button><button class="btn" id="race-back-classic">Return to Classic</button></div><div class="rule-card"><h4>Goal</h4><p>Start from the habitat at one end and be the first player to colonize the far habitat at the opposite end.</p></div><div class="rule-card"><h4>Board</h4><p>Rows of small houses are impassable blockers. The green serpentine route remains at least four lanes wide. Floods, landslides and house construction cannot be placed if they would seal every path for any player.</p></div><div class="rule-card"><h4>Cards</h4><p>Use the same deck. Floods, predators and other disruption cards can slow opponents, but the game automatically rejects any placement that would fully block another player from reaching the destination.</p></div></dialog>`);
             $('race-launch').onclick=$('race-help').onclick=()=>$('race-dialog').showModal();
             $('race-back-classic').onclick=()=>{ if($('race-dialog').open) $('race-dialog').close(); startShared(false); };
           }
@@ -8184,9 +8187,7 @@ $("deck").onclick = () => openHand(game.active);
             setArea(tiles,-14,-8,21,-6,{type:'house'});
             setArea(tiles,-21,0,14,2,{type:'house'});
             setArea(tiles,-14,8,21,10,{type:'house'});
-            // A few refuge trees for safer stopping points.
-            for(const [x,z] of [[18,-11],[-18,-3],[18,5],[-18,13]]) if(inBounds(x,z)) tiles[cellId(x,z)]={type:'tree'};
-            const homes=[[-16,-20],[-15,-20],[-14,-20],[-13,-20],[-16,-19],[-15,-19],[-14,-19],[-13,-19]].map(([x,z])=>squarePosition(x,z));
+            const homes=[[-18,-20],[-17,-20],[-18,-19],[-17,-19],[-18,-18],[-17,-18],[-19,-20],[-19,-19]].map(([x,z])=>squarePosition(x,z));
             return {tiles,homes};
           }
           function resetRaceFlags(){ proto.raceMode=false; proto.goalCells=null; }
@@ -8209,10 +8210,14 @@ $("deck").onclick = () => openHand(game.active);
             game.sharedLeader=game.active;
             game.raceMode=true;
             game.tokens.forEach(token=>{const home=preset.homes[token.owner]||preset.homes[0];token.r=home.r;token.s=home.s;token.customHomeInitialized=true;});
+            for(const token of game.tokens){
+              const logical=centre(token.r,token.s);
+              facingRecords.set(token,{x:logical.x,z:logical.z,r:token.r,s:token.s,yaw:Math.PI/2});
+            }
             defaultResources=game.resourceSpaces.slice();
             defaultRich=new Set(game.goldenSpaces);
             applyPrototypeResources();
-            game.record('Great Habitat Race: shared dispersal mode on a twisting modular board. Be the first to colonize the far habitat. Gray fence strips are impassable. Placements that would remove every route are illegal.');
+            game.record('Great Habitat Race: shared dispersal mode on a twisting modular board. Be the first to colonize the far habitat. Rows of small houses are impassable. Placements that would remove every route are illegal.');
             if($('race-dialog').open) $('race-dialog').close();
             if($('shared-dialog').open) $('shared-dialog').close();
             render();
@@ -8334,8 +8339,8 @@ $("deck").onclick = () => openHand(game.active);
             const raceShape55=shape;
             shape=function(r,s){
               const custom=globalThis.FHTile(r,s);
-              if(custom?.type==='house') return {fill:'#d4d4cf',side:'#8f8e86',name:'Fence barrier'};
-              if(custom?.type==='goal') return {fill:'#1c6a28',side:'#11451a',name:'Orchard destination habitat'};
+              if(custom?.type==='house') return {fill:'#c9b59a',side:'#8e725a',name:'House barrier'};
+              if(custom?.type==='goal') return {fill:'#1c6a28',side:'#11451a',name:'Destination grove habitat'};
               return raceShape55(r,s);
             };
           }

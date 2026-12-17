@@ -2111,6 +2111,9 @@
           </h1>
           <p class="intro">Cross the landscape.<br />Survive the journey.</p>
           <button id="help" class="rulebook-launch" type="button"><span aria-hidden="true">▤</span> Open Rulebook</button>
+          <section class="shared-rule-control" aria-label="Optional Same Dispersal Capacity rule">
+            <button id="shared-rule-toggle" type="button" aria-pressed="false" class="shared-rule-off"><span class="shared-rule-light"></span><span><strong>Same Dispersal Capacity</strong><small>Optional rule · OFF</small></span><span class="shared-rule-chevron">ⓘ</span></button>
+          </section>
         </div>
         <div class="toolbar">
           <button class="btn" id="board-mode">Reverse board</button
@@ -2126,10 +2129,9 @@
             <button class="map-choice" id="sidebar-map-b" type="button">Map B · Parallel roads</button>
             <button class="map-choice" id="sidebar-map-c" type="button">Map C · Crossroads</button>
           </div>
-          <button class="mode-choice" id="sidebar-shared" type="button">Same Dispersal Capacity</button>
           <button class="mode-choice" id="sidebar-colonization" type="button">Colonization</button>
           <button class="mode-choice" id="sidebar-race" type="button">Great Habitat Race</button>
-          <p class="mode-note">Choose a mode or board layout. Use ? to explore objectives, rules and map configurations.</p>
+          <p class="mode-note">Choose a game mode or board layout. The optional movement rule above can be used with any mode.</p>
         </section>
         <section class="eliminated-predator-tools" id="eliminated-predator-tools" aria-label="Eliminated player predator action">
           <strong style="font-size:11px;color:#f0c58e">Eliminated player · predator die</strong>
@@ -2141,7 +2143,7 @@
         </section>
 
         <footer>
-          VERSION 65 · REVIEWER MODE GUIDE · MODULAR MAPS · WEBGL / SVG<br /><button class="btn" id="history" hidden>Recent events</button>
+          VERSION 67 · OPTIONAL SHARED-RULE PLACEMENT · MODULAR MAPS · WEBGL / SVG<br /><button class="btn" id="history" hidden>Recent events</button>
         </footer>
       </aside>
       <section class="stage" aria-label="Square game board">
@@ -2282,7 +2284,7 @@
       <div id="hand-list"></div>
       <button class="btn" data-close="hand-dialog">Close</button>
     </dialog>
-    <dialog id="help-dialog"><header class="book-header unified-help"><div class="help-top"><div><span class="book-eyebrow">FRAGMENTED HABITAT · RULEBOOK · HABITAT EDITION</span><h2>How to Play</h2></div><div class="book-actions"><button class="btn" onclick="window.print()">Print rules</button><button class="btn primary" data-close="help-dialog">Back to game ×</button></div></div><p class="book-intro">Explore a modular landscape, collect food, survive hunters and predators, and expand or colonize habitat. Choose Classic, Same Dispersal Capacity, Colonization or Great Habitat Race. Classic begins with one habitat plot, three stored food and five cards. Delivered food can be exchanged one-for-one for plots; spend one stored food or surrender one plot to revive a fallen animal.</p><nav class="book-tabs" aria-label="Rulebook sections"><button class="book-tab active" data-help-tab="overview" aria-pressed="true">Overview & Setup</button><button class="book-tab" data-help-tab="board" aria-pressed="false">Reading the Board</button><button class="book-tab" data-help-tab="modes" aria-pressed="false">Game Modes</button><button class="book-tab" data-help-tab="turns" aria-pressed="false">Turn Sequence</button><button class="book-tab" data-help-tab="hazards" aria-pressed="false">Hazards & Survival</button><button class="book-tab" data-help-tab="competition" aria-pressed="false">Competition</button><button class="book-tab" data-help-tab="cards" aria-pressed="false">Cards</button><button class="book-tab" data-help-tab="content" aria-pressed="false">Game Content</button><button class="book-tab" data-help-tab="rights" aria-pressed="false">Copyright &amp; Licensing</button></nav></header><div class="book-scroll"><main class="book-content"><section class="book-panel active" data-help-panel="overview"><div class="book-setup"><strong>1–8 players · human or CPU</strong><span>1 animal</span><span>3 stored food</span><span>5 cards · ready immediately</span></div><div class="rule-grid"><section class="rule-card"><h4>Classic</h4><p>Start in the central habitat with 1 claimed plot.</p><h4>How to win Classic</h4><p>Claim the most habitat plots when all 36 plots are occupied or all resource patches are empty. The last surviving player also wins.</p></section><section class="rule-card"><h4>Colonization</h4><p>Start at the edge with 0 central plots.</p><h4>How to win Colonization</h4><p>Settle six animals first, or have the most settlers when carrying capacity is reached. The last surviving player also wins.</p></section></div></section><section class="book-panel" data-help-panel="board"><section class="board-guide" id="book-map">
+    <dialog id="help-dialog"><header class="book-header unified-help"><div class="help-top"><div><span class="book-eyebrow">FRAGMENTED HABITAT · RULEBOOK · HABITAT EDITION</span><h2>How to Play</h2></div><div class="book-actions"><button class="btn" onclick="window.print()">Print rules</button><button class="btn primary" data-close="help-dialog">Back to game ×</button></div></div><p class="book-intro">Explore a modular landscape, collect food, survive hunters and predators, and expand or colonize habitat. Choose Classic, Colonization or Great Habitat Race. Same Dispersal Capacity is an optional turn rule that can be enabled independently in any mode. Classic begins with one habitat plot, three stored food and five cards. Delivered food can be exchanged one-for-one for plots; spend one stored food or surrender one plot to revive a fallen animal.</p><nav class="book-tabs" aria-label="Rulebook sections"><button class="book-tab active" data-help-tab="overview" aria-pressed="true">Overview & Setup</button><button class="book-tab" data-help-tab="board" aria-pressed="false">Reading the Board</button><button class="book-tab" data-help-tab="modes" aria-pressed="false">Game Modes</button><button class="book-tab" data-help-tab="turns" aria-pressed="false">Turn Sequence</button><button class="book-tab" data-help-tab="hazards" aria-pressed="false">Hazards & Survival</button><button class="book-tab" data-help-tab="competition" aria-pressed="false">Competition</button><button class="book-tab" data-help-tab="cards" aria-pressed="false">Cards</button><button class="book-tab" data-help-tab="content" aria-pressed="false">Game Content</button><button class="book-tab" data-help-tab="rights" aria-pressed="false">Copyright &amp; Licensing</button></nav></header><div class="book-scroll"><main class="book-content"><section class="book-panel active" data-help-panel="overview"><div class="book-setup"><strong>1–8 players · human or CPU</strong><span>1 animal</span><span>3 stored food</span><span>5 cards · ready immediately</span></div><div class="rule-grid"><section class="rule-card"><h4>Classic</h4><p>Start in the central habitat with 1 claimed plot.</p><h4>How to win Classic</h4><p>Claim the most habitat plots when all 36 plots are occupied or all resource patches are empty. The last surviving player also wins.</p></section><section class="rule-card"><h4>Colonization</h4><p>Start at the edge with 0 central plots.</p><h4>How to win Colonization</h4><p>Settle six animals first, or have the most settlers when carrying capacity is reached. The last surviving player also wins.</p></section></div></section><section class="book-panel" data-help-panel="board"><section class="board-guide" id="book-map">
 <h3>Read the board</h3>
 <p>
             Follow the numbers from the centre to the edge. These maps identify
@@ -2404,7 +2406,7 @@
             the board. 3D View offers separate turn, tilt and Z rotation. Move
             Board repositions it. Settings starts a fresh game; Classic and Colonization both use the square board layout.
           </p>
-</section></section><section class="book-panel" data-help-panel="modes"><section class="mode-sheet reviewer-map-guide"><span class="book-eyebrow">MODE & MODULAR BOARD GUIDE</span><h3>One game system · multiple ways to play</h3><p>Fragmented Habitat uses a modular landscape. The original square board is the standard layout; alternative road networks change the routes and spatial challenges while retaining the core movement, survival and habitat systems.</p><div class="reviewer-map-grid"><article class="rule-card"><h4>Map A · Original</h4><svg viewBox="0 0 180 112" role="img" aria-label="Concentric square original board map"><rect x="8" y="6" width="164" height="100" rx="5" fill="#91b77c"/><rect x="25" y="16" width="130" height="80" fill="#a5aeb9"/><rect x="43" y="27" width="94" height="58" fill="#536579"/><rect x="60" y="37" width="60" height="38" fill="#39704b"/><path d="M8 6H172V106H8Z M25 16H155V96H25Z M43 27H137V85H43Z" fill="none" stroke="#f1e2bb" stroke-width="2"/></svg><p>Classic concentric board with central habitat, green corridors, road rings and edge resources.</p></article><article class="rule-card"><h4>Map B · Parallel roads</h4><svg viewBox="0 0 180 112" role="img" aria-label="Parallel road modular board map"><rect x="8" y="6" width="164" height="100" rx="5" fill="#91b77c"/><path d="M8 28H172 M8 42H172 M8 70H172 M8 84H172" stroke="#a5aeb9" stroke-width="9"/><path d="M8 28H172 M8 42H172 M8 70H172 M8 84H172" stroke="#edf0f2" stroke-width="1" stroke-dasharray="5 5"/><rect x="72" y="46" width="36" height="20" rx="3" fill="#39704b"/></svg><p>Parallel highway corridors create multiple crossing choices and longer route-planning decisions.</p></article><article class="rule-card"><h4>Map C · Crossroads</h4><svg viewBox="0 0 180 112" role="img" aria-label="Crossroads modular board map"><rect x="8" y="6" width="164" height="100" rx="5" fill="#91b77c"/><path d="M8 34H172 M8 70H172 M58 6V106 M122 6V106" stroke="#a5aeb9" stroke-width="12"/><path d="M8 34H172 M8 70H172 M58 6V106 M122 6V106" stroke="#edf0f2" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="69" y="45" width="38" height="18" rx="3" fill="#39704b"/></svg><p>Intersecting roads produce junctions, bottlenecks and alternate routes through the landscape.</p></article><article class="rule-card"><h4>Great Habitat Race</h4><svg viewBox="0 0 180 112" role="img" aria-label="Serpentine race route with habitats at opposite ends"><rect x="8" y="6" width="164" height="100" rx="5" fill="#8db879"/><path d="M25 22H151V43H36V65H151V88H25" fill="none" stroke="#a5aeb9" stroke-width="17"/><path d="M25 22H151V43H36V65H151V88H25" fill="none" stroke="#eef0f2" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="12" y="11" width="24" height="22" rx="4" fill="#39704b"/><rect x="144" y="77" width="24" height="22" rx="4" fill="#39704b"/></svg><p>A dedicated serpentine four-lane race board. Reach the destination habitat while navigating obstacles and hazards.</p></article></div><p class="mode-note">Map B and Map C are existing prototype road-network presets. Select a map in the sidebar, inspect it in the Prototype editor, then deploy it to play. Map A restores the original board.</p></section><div class="book-modes"><section class="mode-sheet" id="book-classic">
+</section></section><section class="book-panel" data-help-panel="modes"><section class="mode-sheet reviewer-map-guide"><span class="book-eyebrow">MODE & MODULAR BOARD GUIDE</span><h3>One game system · multiple ways to play</h3><p>Fragmented Habitat uses a modular landscape. The original square board is the standard layout; alternative road networks change the routes and spatial challenges while retaining the core movement, survival and habitat systems.</p><div class="reviewer-map-grid"><article class="rule-card"><h4>Map A · Original</h4><svg viewBox="0 0 180 112" role="img" aria-label="Concentric square original board map"><rect x="8" y="6" width="164" height="100" rx="5" fill="#91b77c"/><rect x="25" y="16" width="130" height="80" fill="#a5aeb9"/><rect x="43" y="27" width="94" height="58" fill="#536579"/><rect x="60" y="37" width="60" height="38" fill="#39704b"/><path d="M8 6H172V106H8Z M25 16H155V96H25Z M43 27H137V85H43Z" fill="none" stroke="#f1e2bb" stroke-width="2"/></svg><p>Classic concentric board with central habitat, green corridors, road rings and edge resources.</p></article><article class="rule-card"><h4>Map B · Parallel roads</h4><svg viewBox="0 0 180 112" role="img" aria-label="Parallel road modular board map"><rect x="8" y="6" width="164" height="100" rx="5" fill="#91b77c"/><path d="M8 28H172 M8 42H172 M8 70H172 M8 84H172" stroke="#a5aeb9" stroke-width="9"/><path d="M8 28H172 M8 42H172 M8 70H172 M8 84H172" stroke="#edf0f2" stroke-width="1" stroke-dasharray="5 5"/><rect x="72" y="46" width="36" height="20" rx="3" fill="#39704b"/></svg><p>Parallel highway corridors create multiple crossing choices and longer route-planning decisions.</p></article><article class="rule-card"><h4>Map C · Crossroads</h4><svg viewBox="0 0 180 112" role="img" aria-label="Crossroads modular board map"><rect x="8" y="6" width="164" height="100" rx="5" fill="#91b77c"/><path d="M8 34H172 M8 70H172 M58 6V106 M122 6V106" stroke="#a5aeb9" stroke-width="12"/><path d="M8 34H172 M8 70H172 M58 6V106 M122 6V106" stroke="#edf0f2" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="69" y="45" width="38" height="18" rx="3" fill="#39704b"/></svg><p>Four-lane roads meet at a connected central junction, with four habitat neighborhoods, orchards and green refuges.</p></article><article class="rule-card"><h4>Great Habitat Race</h4><svg viewBox="0 0 180 112" role="img" aria-label="Serpentine race route with habitats at opposite ends"><rect x="8" y="6" width="164" height="100" rx="5" fill="#8db879"/><path d="M25 22H151V43H36V65H151V88H25" fill="none" stroke="#a5aeb9" stroke-width="17"/><path d="M25 22H151V43H36V65H151V88H25" fill="none" stroke="#eef0f2" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="12" y="11" width="24" height="22" rx="4" fill="#39704b"/><rect x="144" y="77" width="24" height="22" rx="4" fill="#39704b"/></svg><p>A connected four-lane serpentine course with a starting habitat, destination orchard, food patches and obstacles.</p></article></div><p class="mode-note">Map B and Map C are existing prototype road-network presets. Select a map in the sidebar, inspect it in the Prototype editor, then deploy it to play. Map A restores the original board.</p></section><div class="book-modes"><section class="mode-sheet" id="book-classic">
 <span class="book-eyebrow">01 · THE MAIN GAME</span>
 <h3>Habitat Fragmentation</h3>
 <h4>
@@ -2449,7 +2451,7 @@
               Colonization game begins: one animal, zero central plots and five new cards
               each. Old totals, predators and cards reset.
             </p>
-<div class="opener-note" id="book-shared"><h3>Same Dispersal Capacity</h3><h4>How a round works</h4><p>Player 1 rolls once, then may play one Action card or skip. All animals move individually in cyclic player order, using that roll. Player 2 then rolls once and may play an Action card; all animals move again. Repeat until every surviving player has led a roll. Only then does the round end and flood durations advance. Officers retain their original end-of-round patrol. Stop early or stay in place if desired. Quick Sprint benefits the roller only. Landslide may also be played during your own movement or after landing checks, before End turn. Each active mover may use one per shared roll; for the roller it counts as the one Action card.</p><p>Protection cards are played by the affected owner when their existing trigger occurs, including outside their own lead turn. Flood and Landslide block entry; Swim and Flight provide conditional ways to cross. Protection cards remain usable during another player’s lead turn when their trigger applies. Wildlife Bridge is available during movement. The shared mode keeps one champion per player; recruitment is disabled. The Classic food, habitat, traffic, predator and contest rules still apply. Claim habitat before your lead roll. Draw one replacement at the start of your lead turn if below five cards.</p><h4>Computer opponents</h4><p>Player 2 is computer-controlled by default. Settings allows other controllers. See Cards for the full deck.</p></div></section><section class="mode-sheet" id="book-colonization">
+<div class="opener-note" id="book-shared"><h3>Optional Rule · Same Dispersal Capacity</h3><p>This rule is not a separate game mode and does not change the board, objective or map. It may be activated in Classic, Colonization or Great Habitat Race. It is OFF by default.</p><h4>How a shared movement cycle works</h4><ol><li>The lead player rolls the movement die and may play one eligible Action card before moving.</li><li>The lead player takes their turn using the rolled movement allowance.</li><li>Each other surviving player then takes a turn using that same movement allowance; they do not roll a separate movement die during this cycle.</li><li>After every surviving player has completed their turn, the next player in turn order rolls a new die. That player becomes the next lead player.</li></ol><p>Each player chooses their own animal and route. Normal movement, contests, road and stealth checks, reactions, food collection and mode-specific objectives still apply. Quick Sprint modifies the lead player's roll only. A player may stop early. If a player controls more than one eligible animal, the shared movement sequence follows the game's active-animal rules. The optional rule remains active when changing game modes or deployed maps until it is switched off.</p><h4>Computer opponents</h4><p>Computer-controlled players use the same shared movement allowance and take their turns in the same player order.</p></div></section><section class="mode-sheet" id="book-colonization">
 <span class="book-eyebrow">02 · SETTLEMENT AND OPTIONAL OPENER</span>
 <h3>Habitat Colonization</h3>
 <p>
@@ -3001,13 +3003,15 @@
       #prototype-grid .road-mark{stroke-linecap:round;stroke-linejoin:round}
       @media(max-width:750px){.prototype-layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.prototype-controls{max-height:210px;display:grid;grid-template-columns:1fr 1fr}.prototype-controls small{grid-column:1/-1}}
     </style>
-    <style>#shared-launch-wrap{position:static;margin-top:8px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}#shared-launch,#shared-help{background:#b6e2b7;color:#102c25;border:0;border-radius:9px;padding:10px;font-weight:800}#shared-help{border-radius:50%}#shared-dialog{width:min(760px,95vw)}#shared-dialog .rule-card{margin:8px 0} @media(max-width:800px){#shared-launch-wrap{bottom:47px}#shared-launch,#shared-help{padding:5px;font-size:9px}}</style>
-    <dialog id="shared-dialog"><div class="help-heading"><h2>Same Dispersal Capacity</h2><button class="btn" data-close="shared-dialog">Close ✕</button></div><p>Alternative mode · same board and deck, different turn structure.</p><div class="actions"><button class="btn primary" id="shared-start">Start new shared game</button><button class="btn" id="shared-classic">Return to Classic</button></div><p>Starting a mode creates a new game on the default board.</p><div id="shared-rules"></div><p>Open the Rulebook beneath the game title for the complete rules and mode guide.</p></dialog>
+    <style>
+      .shared-rule-control{margin:0 0 9px}.shared-rule-control button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid #557487;background:#142f40;color:#e8f1eb;cursor:pointer}.shared-rule-control button.shared-rule-on{background:#254b3d;border-color:#a6e5a8;box-shadow:0 0 0 1px #a6e5a855}.shared-rule-control .shared-rule-light{width:10px;height:10px;border-radius:50%;background:#82939a;box-shadow:0 0 0 3px #82939a22;flex:none}.shared-rule-control .shared-rule-on .shared-rule-light{background:#a8ed9c;box-shadow:0 0 10px #a8ed9c,0 0 0 3px #a8ed9c33}.shared-rule-control small{display:block;font-size:10px;color:#b7cbd1;margin-top:2px}.shared-rule-chevron{margin-left:auto;font-size:15px;color:#c6d8d4}.shared-rule-control strong{font-size:12px}#shared-dialog{width:min(650px,95vw)}#shared-dialog .rule-card{margin:8px 0}
+    </style>
+    <dialog id="shared-dialog"><div class="help-heading"><h2>Same Dispersal Capacity · Optional Rule</h2><button class="btn" data-close="shared-dialog">Close ✕</button></div><p>This is a turn-structure rule, not a separate game mode or map. It can be enabled in Classic, Colonization, Great Habitat Race, or a deployed modular layout.</p><div class="rule-card"><h4>How it works</h4><ol><li>The lead player rolls the movement die.</li><li>The lead player takes their turn using that roll.</li><li>Each other surviving player then takes a turn using the same movement allowance. They do not roll again.</li><li>After everyone has moved, the next player in turn order rolls a new movement die and becomes the lead player.</li></ol><p>Each player still chooses their own animal and route. The shared roll sets the movement capacity for that full cycle. Applicable cards and hazard checks still resolve normally.</p></div><p id="shared-rule-state-note">The rule is currently OFF. It will remain off unless you agree to activate it.</p><div class="actions"><button class="btn primary" id="shared-agree">Agree &amp; Activate</button><button class="btn" id="shared-disable" hidden>Deactivate Rule</button><button class="btn" data-close="shared-dialog">Cancel</button></div></dialog>
     <button id="prototype-launch" type="button">⚒ PROTOTYPE</button>
     <dialog id="prototype-dialog" aria-label="Prototype board builder">
       <div class="prototype-header"><div><strong>⚒ PROTOTYPE — Blank square board builder</strong><p>Paint on the light-green board, then deploy to replace the default layout.</p></div><button class="btn" id="prototype-close">Close ✕</button></div>
       <div class="prototype-layout"><div id="prototype-grid-wrap"><svg id="prototype-grid" viewBox="-21.5 -21.5 43 43" role="img" aria-label="Editable square game board"></svg></div>
-      <div class="prototype-controls"><div class="prototype-action-grid"><button id="preset-parallel">Map A · Parallel highways (4 lanes)</button><button id="preset-crossroads">Map B · Crossroads</button></div>
+      <div class="prototype-controls"><div class="prototype-action-grid"><button id="preset-parallel">Map B · Parallel roads (4 lanes)</button><button id="preset-crossroads">Map C · Crossroads</button></div>
         <div class="proto-player-controls">
           <label>Players <select id="prototype-player-count" aria-label="Number of players">
             <option value="auto">Automatic — count assigned habitats</option>
@@ -5968,9 +5972,10 @@
                   g.append(svg('path',{d:`M${q.x} ${q.y}L${half.x} ${half.y}`,fill:'none',stroke:'#f7df7b','stroke-width':1.65*zoom,'stroke-dasharray':`${3*zoom} ${2.5*zoom}`,'pointer-events':'none'}));
                 }
                 if(!linked){
-                  const left=project({x:(xy0.x-.65)*SQUARE_UNIT,z:xy0.z*SQUARE_UNIT},.09);
-                  const right=project({x:(xy0.x+.65)*SQUARE_UNIT,z:xy0.z*SQUARE_UNIT},.09);
-                  g.append(svg('path',{d:`M${left.x} ${left.y}L${right.x} ${right.y}`,stroke:'#f7df7b','stroke-width':1.5*zoom,'stroke-dasharray':`${3*zoom} ${2.5*zoom}`,fill:'none','pointer-events':'none'}));
+                  const vertical=override.axis==='vertical'||override.axis==='z';
+                  const a=project(vertical?{x:xy0.x*SQUARE_UNIT,z:(xy0.z-.65)*SQUARE_UNIT}:{x:(xy0.x-.65)*SQUARE_UNIT,z:xy0.z*SQUARE_UNIT},.09);
+                  const b=project(vertical?{x:xy0.x*SQUARE_UNIT,z:(xy0.z+.65)*SQUARE_UNIT}:{x:(xy0.x+.65)*SQUARE_UNIT,z:xy0.z*SQUARE_UNIT},.09);
+                  g.append(svg('path',{d:`M${a.x} ${a.y}L${b.x} ${b.y}`,stroke:'#f7df7b','stroke-width':1.5*zoom,'stroke-dasharray':`${3*zoom} ${2.5*zoom}`,fill:'none','pointer-events':'none'}));
                 }
               }
               if(kind==='roundabout'){
@@ -6844,8 +6849,7 @@
           }
           if ($("hand-dialog").open) renderHand();
           if (rolling) $("roll").disabled = true;
-            $("board-mode").textContent = game.shared ? "Same Dispersal" :
-            game.mode === "reverse" ? "Classic mode" : "Colonization";
+            $("board-mode").textContent = game.mode === "reverse" ? "Classic mode" : "Colonization";
           globalThis.qaGame = game;
           updateComputerUI();
         }
@@ -6974,7 +6978,6 @@ $("deck").onclick = () => openHand(game.active);
         if(modeGuideButton) modeGuideButton.addEventListener('click',()=>{setHelpPanel('modes');document.getElementById('help-dialog').showModal();});
         let requestedMode = null;
           $("board-mode").onclick = () => {
-            if(game.shared){$("shared-dialog").showModal();return;}
           requestedMode = game.mode === "reverse" ? "classic" : "reverse";
           $("reset-title").textContent = "Switch board mode?";
           $("mode-warning").hidden = false;
@@ -7043,9 +7046,9 @@ $("deck").onclick = () => openHand(game.active);
             capacity: Number($("capacity").value),
             opener: $("colonization-opener").checked,
           });
+          game.shared=!!globalThis.FHSameDispersalCapacity;game.sharedLeader=game.active;
           defaultResources=game.resourceSpaces.slice();defaultRich=new Set(game.goldenSpaces);applyPrototypeResources();
           applyPrototypeHomes();
-          if(wasShared && game.mode==='classic' && !game.isOpening && !proto.active){game.shared=true;game.sharedLeader=game.active;}
           $("settings-dialog").close();
           render();
         };
@@ -7069,6 +7072,7 @@ $("deck").onclick = () => openHand(game.active);
             predatorRollMode: game.predatorRollMode,
             capacity: game.capacity,
           });
+          game.shared=!!globalThis.FHSameDispersalCapacity;game.sharedLeader=game.active;
           defaultResources=game.resourceSpaces.slice();defaultRich=new Set(game.goldenSpaces);applyPrototypeResources();
           applyPrototypeHomes();
           $("reset-dialog").close();
@@ -7470,28 +7474,33 @@ $("deck").onclick = () => openHand(game.active);
         document.querySelectorAll('.prototype-tool').forEach(button=>button.addEventListener('click',()=>{proto.brush=button.dataset.brush;if(proto.brush==='road-single'){proto.roadEnd=null;proto.roadDone=false;}document.querySelectorAll('.prototype-tool').forEach(b=>b.classList.toggle('selected',b===button));protoStatus('Selected '+button.textContent.trim());}));
         function loadPreset(which){
           snapshot();proto.tiles=blankPrototype();proto.roadEnd=null;proto.roadDone=false;
-          const n=maxN;
-          const requested=$('prototype-player-count').value;
-          const count=requested==='auto'?2:Number(requested);
-          // Three-cell roads with uninterrupted painted centerlines.
-          const h=(center)=>{for(let x=-n;x<=n;x++)for(let z=center-1;z<=center+1;z++)setTile(x,z,'road',z===center);};
-          const v=(center)=>{for(let z=-n;z<=n;z++)for(let x=center-1;x<=center+1;x++)setTile(x,z,'road',x===center);};
+          const n=maxN, requested=$('prototype-player-count').value, count=requested==='auto'?2:Number(requested);
           for(let x=-n;x<=n;x++)for(let z=-n;z<=n;z++)proto.tiles[cellId(x,z)]={type:'green'};
+          const put=(x,z,t)=>{if(inBounds(x,z))proto.tiles[cellId(x,z)]={...t};};
+          const road=(x,z,axis)=>put(x,z,{type:'road',...(axis?{axis}: {})});
+          const home=(cx,cz,owner)=>{for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)put(cx+dx,cz+dz,{type:'home',owner,habitatStyle:(owner%4)});};
+          const orchard=(cx,cz,rich=false)=>{for(const [dx,dz] of [[0,0],[-2,0],[2,0],[0,-2],[0,2],[-2,-2],[2,2]])put(cx+dx,cz+dz,{type:rich?'rich':'food'});for(const [dx,dz] of [[-3,-2],[3,-2],[-3,2],[3,2],[-2,3],[2,-3]])put(cx+dx,cz+dz,{type:'green',groveTree:.72+((Math.abs(dx)+Math.abs(dz))%3)*.16});};
           if(which==='parallel'){
-            // Four traversable lanes per highway, with two green median rows.
-            for(const start of [-9,-3])for(let x=-n;x<=n;x++)for(let lane=0;lane<4;lane++){
-              const z=start+lane;
-              proto.tiles[cellId(x,z)]={type:'road',...(lane===1?{axis:true}:{}),highwayLane:lane};
-            }
-          }else{h(9);v(-12);}
-          for(let i=0;i<count;i++){
-            const x=which==='parallel'?-n+2+(i%4)*2:-n+1+(i%2)*2;
-            const z=n-1-Math.floor(i/(which==='parallel'?4:2))*2;
-            proto.tiles[cellId(x,z)]={type:'home',owner:i};
+            // Two separated four-cell-wide parallel highways, each with a continuous centerline.
+            for(const z0 of [-9,7])for(let x=-n;x<=n;x++)for(let lane=0;lane<4;lane++)road(x,z0+lane,lane===1?'horizontal':null);
+            // Connect both corridors at the ends to create a navigable loop.
+            for(const x of [-n+1,n-1])for(let z=-5;z<=7;z++)for(let lane=0;lane<4;lane++)road(x+lane,z,lane===1?'vertical':null);
+            home(-17,16,0);home(17,16,1);home(-17,-16,2);home(17,-16,3);
+            orchard(-12,10,true);orchard(12,-12,false);orchard(-12,-12,false);orchard(12,10,true);
+          }else{
+            // Four-cell-wide cross-shaped roads with an open, connected central junction.
+            for(let x=-n;x<=n;x++)for(let lane=0;lane<4;lane++)road(x,-2+lane,lane===1?'horizontal':null);
+            for(let z=-n;z<=n;z++)for(let lane=0;lane<4;lane++)road(-2+lane,z,lane===1?'vertical':null);
+            // A landscaped central roundabout/refuge island, connected to all four approaches.
+            for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)put(x,z,{type:'roundabout'});
+            // Distinct habitat neighborhoods sit in the four green quadrants.
+            home(-15,-15,0);home(15,-15,1);home(-15,15,2);home(15,15,3);
+            orchard(-9,-9,true);orchard(9,-9,false);orchard(-9,9,false);orchard(9,9,true);
+            // Small groves frame the road approaches without blocking crossings.
+            for(const [cx,cz] of [[-5,-13],[5,-13],[-13,-5],[13,-5],[-5,13],[5,13],[-13,5],[13,5]])
+              for(const [dx,dz] of [[0,0],[-1,0],[1,0],[0,-1],[0,1]])put(cx+dx,cz+dz,{type:'green',groveTree:.62+((Math.abs(dx)+Math.abs(dz))*.18)});
           }
-          for(const [x,z] of [[n-2,-n+2],[n-4,-n+2],[n-6,-n+2],[n-2,-n+4],[n-4,-n+4],[n-2,-n+6]])proto.tiles[cellId(x,z)]={type:'food'};
-          proto.tiles[cellId(n-2,-n+2)]={type:'rich'};
-          drawPrototypeGrid();protoStatus((which==='parallel'?'Parallel highways':'Crossroads')+' loaded for '+count+' players. Deploy to play, or edit first.');
+          drawPrototypeGrid();protoStatus((which==='parallel'?'Parallel roads':'Crossroads')+' loaded with connected four-cell roadways, habitat neighborhoods, orchards and groves. Review, then Deploy to play.');
         }
         $('preset-parallel').onclick=()=>loadPreset('parallel');
         $('preset-crossroads').onclick=()=>loadPreset('crossroads');
@@ -8285,7 +8294,7 @@ $("deck").onclick = () => openHand(game.active);
           const proto=globalThis.FHPrototype;
           const launchWrap=$('shared-launch-wrap');
           if(!$('race-dialog')){
-            document.body.insertAdjacentHTML('beforeend', `<dialog id="race-dialog" style="width:min(760px,95vw)"><div class="help-heading"><h2>Great Habitat Race</h2><button class="btn" data-close="race-dialog">Close ✕</button></div><p>Alternative modular race board using the same shared dispersal turn structure.</p><div class="actions"><button class="btn primary" id="race-start">Start Great Habitat Race</button><button class="btn" id="race-back-classic">Return to Classic</button></div><div class="rule-card"><h4>Goal</h4><p>All animals wait inside the shared starting habitat. Their first counted step is onto any highlighted exit square outside the habitat. Race to colonize the far habitat at the opposite end first. Ending movement on exposed green terrain requires a Stealth Check (three checks within the eight neighboring squares of a predator). Starting and destination habitats are safe.</p></div><div class="rule-card"><h4>Board</h4><p>Rows of 3 × 3 houses are impassable blockers. The green serpentine route remains at least four lanes wide. Floods, landslides and house construction cannot be placed if they would seal every path for any player.</p></div><div class="rule-card"><h4>Cards</h4><p>Use the same deck. Floods, predators and other disruption cards can slow opponents, but the game automatically rejects any placement that would fully block another player from reaching the destination.</p></div></dialog>`);
+            document.body.insertAdjacentHTML('beforeend', `<dialog id="race-dialog" style="width:min(760px,95vw)"><div class="help-heading"><h2>Great Habitat Race</h2><button class="btn" data-close="race-dialog">Close ✕</button></div><p>A dedicated modular race board. Same Dispersal Capacity is an optional rule and is OFF by default.</p><div class="actions"><button class="btn primary" id="race-start">Start Great Habitat Race</button><button class="btn" id="race-back-classic">Return to Classic</button></div><div class="rule-card"><h4>Goal</h4><p>All animals wait inside the shared starting habitat. Their first counted step is onto any highlighted exit square outside the habitat. Race to colonize the far habitat at the opposite end first. Ending movement on exposed green terrain requires a Stealth Check (three checks within the eight neighboring squares of a predator). Starting and destination habitats are safe.</p></div><div class="rule-card"><h4>Board</h4><p>Rows of 3 × 3 houses are impassable blockers. The green serpentine route remains at least four lanes wide. Floods, landslides and house construction cannot be placed if they would seal every path for any player.</p></div><div class="rule-card"><h4>Cards</h4><p>Use the same deck. Floods, predators and other disruption cards can slow opponents, but the game automatically rejects any placement that would fully block another player from reaching the destination.</p></div></dialog>`);
             const legacyRaceLaunch=$('race-launch');if(legacyRaceLaunch)legacyRaceLaunch.onclick=()=>$('race-dialog').showModal();
             $('race-dialog').querySelector('[data-close]').onclick=()=>$('race-dialog').close();
             $('race-back-classic').onclick=()=>{ if($('race-dialog').open) $('race-dialog').close(); startShared(false); };
@@ -8296,24 +8305,25 @@ $("deck").onclick = () => openHand(game.active);
           }
           function buildRacePreset(){
             const tiles=blankPrototype();
-            // Race corridors use exposed green terrain: landing triggers Stealth.
-            // Homes, destination and permanent buildings override this below.
-            for(const tile of Object.values(tiles)) tile.type='green';
-            // Shared start habitat: top-left.
-            setArea(tiles,-21,-21,-17,-17,{type:'home',sharedHome:true});
-            // Destination habitat: bottom-right.
-            setArea(tiles,14,11,21,21,{type:'goal'});
-            for(const [x,z,k] of [[15,12,1.12],[19,12,.78],[17,15,1.28],[20,16,.90],[15,18,.85],[18,20,1.18],[21,20,.73]])tiles[cellId(x,z)].groveTree=k;
-            // One house model and one logical 3x3 footprint per module.
-            let module=0;
-            for(const [left,z] of [[-21,-16],[-14,-8],[-21,0],[-14,8]]){
-              for(let x=left;x<left+36;x+=3){
-                const id=module++;
-                for(let dz=0;dz<3;dz++)for(let dx=0;dx<3;dx++)
-                  tiles[cellId(x+dx,z+dz)]={type:'house',houseModule:id,houseAnchor:dx===1&&dz===1};
-              }
+            for(const tile of Object.values(tiles))tile.type='green';
+            const put=(x,z,t)=>{if(inBounds(x,z))tiles[cellId(x,z)]={...t};};
+            // Wide four-cell road course: three long straights joined by two broad U-turns.
+            const h=(z0,x1,x2)=>{for(let x=Math.min(x1,x2);x<=Math.max(x1,x2);x++)for(let lane=0;lane<4;lane++)put(x,z0+lane,{type:'road',...(lane===1?{axis:'horizontal'}:{})});};
+            const v=(x0,z1,z2)=>{for(let z=Math.min(z1,z2);z<=Math.max(z1,z2);z++)for(let lane=0;lane<4;lane++)put(x0+lane,z,{type:'road',...(lane===1?{axis:'vertical'}:{})});};
+            h(-17,-18,18);v(15,-17,-1);h(-1,-18,18);v(-18,-1,15);h(15,-18,18);
+            // Start habitat and far destination habitat, with a clear entry/finish apron.
+            for(let x=-21;x<=-17;x++)for(let z=-21;z<=-17;z++)put(x,z,{type:'home',sharedHome:true});
+            for(let x=17;x<=21;x++)for(let z=17;z<=21;z++)put(x,z,{type:'goal'});
+            for(const [x,z,k] of [[18,18,1.15],[20,18,.82],[18,20,1.05],[20,20,.9],[19,17,.78],[17,19,.95]])tiles[cellId(x,z)].groveTree=k;
+            // Permanent obstacle blocks are placed in the green medians, never across the route.
+            let module=0;for(const [cx,cz] of [[-8,-10],[4,-10],[-8,5],[5,5],[0,10]]){
+              for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)put(cx+dx,cz+dz,{type:'house',houseModule:module,houseAnchor:dx===0&&dz===0});module++;
             }
-            // A shared logical base, independent of the eight display positions.
+            // Small food orchards and groves decorate the safe verges beside the road.
+            for(const [cx,cz,rich] of [[-13,-12,true],[0,-12,false],[12,-12,false],[-12,4,false],[0,4,true],[12,4,false],[-12,19,false],[5,19,true]]){
+              for(const [dx,dz] of [[0,0],[-2,0],[2,0],[0,-2],[0,2]])put(cx+dx,cz+dz,{type:rich&&dx===0&&dz===0?'rich':'food'});
+              for(const [dx,dz] of [[-3,-2],[3,-2],[-3,2],[3,2]])put(cx+dx,cz+dz,{type:'green',groveTree:.7+((Math.abs(dx)+Math.abs(dz))%3)*.15});
+            }
             const homes=Array.from({length:8},()=>squarePosition(-19,-19));
             return {tiles,homes};
           }
@@ -8333,7 +8343,7 @@ $("deck").onclick = () => openHand(game.active);
             proto.active=true;
             proto.raceMode=true;
             game=new Game({players,target:game.target,mode:'classic',shape:'square',predatorCount:game.predatorCount,predatorRollMode:game.predatorRollMode,capacity:game.capacity});
-            game.shared=true;
+            game.shared=!!globalThis.FHSameDispersalCapacity;
             game.sharedLeader=game.active;
             game.raceMode=true;
             game.habitatPlots.fill(null);
@@ -8346,7 +8356,7 @@ $("deck").onclick = () => openHand(game.active);
             defaultResources=game.resourceSpaces.slice();
             defaultRich=new Set(game.goldenSpaces);
             applyPrototypeResources();
-            game.record('Great Habitat Race: shared dispersal mode on a twisting modular board. Be the first to colonize the far habitat. Rows of 3 × 3 houses are impassable. Placements that would remove every route are illegal.');
+            game.record('Great Habitat Race: reach the destination habitat first. The optional Same Dispersal Capacity rule is '+(game.shared?'active.':'inactive.'));
             if($('race-dialog').open) $('race-dialog').close();
             if($('shared-dialog').open) $('shared-dialog').close();
             render();
@@ -8562,9 +8572,29 @@ $("deck").onclick = () => openHand(game.active);
         // v64: reviewer-facing mode/map selector and numbered-predator elimination action.
         (function installModeAndPredatorTools(){
           const $id=id=>document.getElementById(id);
-          const modeButtons={classic:$id('sidebar-classic'),shared:$id('sidebar-shared'),colonization:$id('sidebar-colonization'),race:$id('sidebar-race')};
+          const modeButtons={classic:$id('sidebar-classic'),colonization:$id('sidebar-colonization'),race:$id('sidebar-race')};
           const mapButtons={A:$id('sidebar-map-a'),B:$id('sidebar-map-b'),C:$id('sidebar-map-c')};
           let selectedPredatorNumber=null;
+          globalThis.FHSameDispersalCapacity=!!globalThis.FHSameDispersalCapacity;
+          const sharedToggle=$id('shared-rule-toggle'), sharedDialog=$id('shared-dialog');
+          function syncSharedRule(){
+            const on=!!globalThis.FHSameDispersalCapacity;
+            sharedToggle.classList.toggle('shared-rule-on',on);sharedToggle.classList.toggle('shared-rule-off',!on);
+            sharedToggle.setAttribute('aria-pressed',String(on));
+            sharedToggle.querySelector('small').textContent='Optional rule · '+(on?'ACTIVE':'OFF');
+            $id('shared-agree').hidden=on;$id('shared-disable').hidden=!on;
+            $id('shared-rule-state-note').textContent=on?'The rule is ACTIVE. Deactivating it returns the game to ordinary individual dice turns.':'The rule is OFF by default. Agree to activate it for the current game, regardless of selected mode or map.';
+          }
+          function setSharedRule(on){
+            globalThis.FHSameDispersalCapacity=!!on;game.shared=!!on;
+            game.sharedQueue=null;game.sharedRoll=null;game.sharedUsed=false;game.sharedBonus=0;game.sharedLandslideOwners=new Set();
+            game.phase='roll';game.remaining=0;game.steps=0;game.sharedLeader=game.active;
+            game.record(on?'Same Dispersal Capacity rule activated. Each lead roll is shared by all players for one movement cycle.':'Same Dispersal Capacity rule deactivated. Players roll individually again.');
+            if(sharedDialog.open)sharedDialog.close();syncSharedRule();render();
+          }
+          sharedToggle.addEventListener('click',()=>{syncSharedRule();sharedDialog.showModal();});
+          $id('shared-agree').addEventListener('click',()=>setSharedRule(true));
+          $id('shared-disable').addEventListener('click',()=>setSharedRule(false));
           function activeMap(){
             if(!proto.active)return 'A';
             const vals=Object.values(proto.playTiles||proto.tiles||{});
@@ -8575,14 +8605,13 @@ $("deck").onclick = () => openHand(game.active);
           function updateSelector(){
             const race=!!game.raceMode;
             const colon=game.mode==='reverse';
-            const shared=!!game.shared;
-            modeButtons.classic.classList.toggle('active',!race&&!colon&&!shared);
-            modeButtons.shared.classList.toggle('active',shared&&!race&&!colon);
+            modeButtons.classic.classList.toggle('active',!race&&!colon);
             modeButtons.colonization.classList.toggle('active',colon&&!race);
             modeButtons.race.classList.toggle('active',race);
             const map=activeMap();
             Object.entries(mapButtons).forEach(([k,b])=>{b.classList.toggle('active',!race&&!colon&&map===k);b.setAttribute('aria-pressed',String(!race&&!colon&&map===k));});
-            Object.entries(modeButtons).forEach(([k,b])=>b.setAttribute('aria-pressed',String((k==='race'&&race)||(k==='colonization'&&colon)||(k==='shared'&&shared)||(k==='classic'&&!race&&!colon&&!shared))));
+            Object.entries(modeButtons).forEach(([k,b])=>b.setAttribute('aria-pressed',String((k==='race'&&race)||(k==='colonization'&&colon)||(k==='classic'&&!race&&!colon))));
+            syncSharedRule();
             const tools=$id('eliminated-predator-tools');
             const eligible=game.players.some(p=>p.eliminated);
             tools.style.display=eligible?'flex':'none';
@@ -8597,7 +8626,6 @@ $("deck").onclick = () => openHand(game.active);
           const oldBoard=board;
           board=function(){oldBoard();updateSelector();};
           function requestMode(mode){
-            if(mode==='shared'){if(game.shared){updateSelector();return;}$id('shared-dialog').showModal();return;}
             if(mode==='race'){
               if(game.raceMode){updateSelector();return;}
               const raceDialog=$id('race-dialog');if(raceDialog)raceDialog.showModal();else if(typeof startGreatHabitatRace==='function')startGreatHabitatRace();
@@ -8611,7 +8639,6 @@ $("deck").onclick = () => openHand(game.active);
             $id('reset-dialog').showModal();
           }
           modeButtons.classic.addEventListener('click',()=>requestMode('classic'));
-          modeButtons.shared.addEventListener('click',()=>requestMode('shared'));
           modeButtons.colonization.addEventListener('click',()=>requestMode('colonization'));
           modeButtons.race.addEventListener('click',()=>requestMode('race'));
           function chooseMap(which){
@@ -8627,6 +8654,7 @@ $("deck").onclick = () => openHand(game.active);
             if(which==='A'){
               proto.active=false;proto.raceMode=false;proto.goalCells=null;preservedDefaultGame=null;
               game=new Game({players:game.players.length,target:game.target,mode:'classic',shape:'square',predatorCount:game.predatorCount,predatorRollMode:game.predatorRollMode,capacity:game.capacity});
+              game.shared=!!globalThis.FHSameDispersalCapacity;game.sharedLeader=game.active;
               defaultResources=game.resourceSpaces.slice();defaultRich=new Set(game.goldenSpaces);applyPrototypeResources();applyPrototypeHomes();render();return;
             }
             // Reuse the existing, tested preset builder and deploy path rather than creating duplicate map logic.

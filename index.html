@@ -2143,7 +2143,7 @@
         </section>
 
         <footer>
-          VERSION 67 · OPTIONAL SHARED-RULE PLACEMENT · MODULAR MAPS · WEBGL / SVG<br /><button class="btn" id="history" hidden>Recent events</button>
+          VERSION 68 · SVG-FIRST STARTUP RECOVERY · MODULAR MAPS · WEBGL / SVG<br /><button class="btn" id="history" hidden>Recent events</button>
         </footer>
       </aside>
       <section class="stage" aria-label="Square game board">
@@ -7861,7 +7861,7 @@ $("deck").onclick = () => openHand(game.active);
         };
 
         // Version 41: the game engine is unchanged. All meshes are procedural.
-        let threeView=null, graphicsMode='svg', graphicsWanted=true;
+        let threeView=null, graphicsMode='svg', graphicsWanted=false;
         function threeTargets(){
           const possible =
               game.phase === 'house-place' ? game.houseTargets() : game.phase === 'house-relocate-from' ? game.houseSourceTargets() : game.phase === 'fertilizer-place' ? game.fertilizerTargets() : game.phase === 'fight-retreat' ? game.retreatTargets() : game.phase === 'flight-cross' ? game.flightTargets() : game.phase === 'flood-place' ? game.floodTargets() : game.phase === 'bridge-cross' ? game.bridgeTargets() : game.phase === "evade"
@@ -7988,17 +7988,28 @@ $("deck").onclick = () => openHand(game.active);
           $('graphics-engine').textContent=graphicsMode==='three'?'3D · switch to SVG':'SVG · switch to 3D';
           if(graphicsMode==='svg'){cachedGame=null;svgBoard();}else board();
         }
-        async function initThree(){
+        async function initThree(userRequested=false){
           const control=$('graphics-engine');
-          control.onclick=()=>{graphicsWanted=graphicsMode!=='three';if(threeView)setGraphics(graphicsWanted);else if(!loadingThree) initThree();};
+          control.onclick=()=>{
+            if(threeView){setGraphics(graphicsMode!=='three');return;}
+            if(!loadingThree)initThree(true);
+          };
           if(loadingThree)return;
-          loadingThree=true;control.textContent='3D loading…';
+          loadingThree=true;
+          if(graphicsMode==='svg')control.textContent='SVG · loading 3D option…';
           try{
-            const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
+            const modulePromise=import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
+            const timeoutPromise=new Promise((_,reject)=>setTimeout(()=>reject(new Error('3D module load timed out')),12000));
+            const T=await Promise.race([modulePromise,timeoutPromise]);
             threeView=makeThree(T);
-            if(graphicsWanted)setGraphics(true);else setGraphics(false);
-          }catch(e){console.warn('Three.js unavailable:',e);control.textContent='SVG · retry 3D';control.title='3D requires internet and WebGL. Click to retry; SVG remains playable.';}
-          finally{loadingThree=false;}
+            // Never hide the working SVG board merely because the optional 3D module loaded.
+            if(userRequested) setGraphics(true);
+            else setGraphics(false);
+          }catch(e){
+            console.warn('Three.js unavailable; keeping the SVG board active:',e);
+            control.textContent='SVG · retry 3D';
+            control.title='The 2D SVG board is fully playable. Click to retry optional 3D; WebGL requires internet access and browser support.';
+          }finally{loadingThree=false;}
         }
         let loadingThree=false;
         function makeThree(T){
@@ -8624,7 +8635,7 @@ $("deck").onclick = () => openHand(game.active);
           const refresh=render;
           // Existing render is the single source of truth for board/HUD; update selector after it.
           const oldBoard=board;
-          board=function(){oldBoard();updateSelector();};
+          board=function(){oldBoard();try{updateSelector();}catch(e){console.warn('Mode selector refresh failed; board remains active.',e);}};
           function requestMode(mode){
             if(mode==='race'){
               if(game.raceMode){updateSelector();return;}
@@ -8727,12 +8738,20 @@ $("deck").onclick = () => openHand(game.active);
           svgBoard=function(){oldSvgBoard();const root=$id('board');root.querySelectorAll('.predator-number-label').forEach(n=>n.remove());for(const p of game.predators.filter(v=>v.on!==false&&v.placed!==false)){const pos=project(centre(p.r,p.s),0.12);const label=svg('text',{x:pos.x,y:pos.y-15,'text-anchor':'middle',class:'predator-number-label',fill:'#fff','font-size':17,'font-weight':950,'paint-order':'stroke','stroke':'#142b38','stroke-width':4,'pointer-events':'none'});label.textContent=String(p.number||'?');root.append(label);}};
           // Keep selector state synchronized after every standard render call.
           const oldRender=render;
-          render=function(){oldRender();updateSelector();};
-          updateSelector();
+          render=function(){oldRender();try{updateSelector();}catch(e){console.warn('Mode selector refresh failed; game render remains active.',e);}};
+          try{updateSelector();}catch(e){console.warn('Initial mode selector refresh failed; game boot will continue.',e);}
         })();
 
-        render();
-        initThree();
+        try{
+          render();
+        }catch(bootError){
+          console.error('Initial game render failed; attempting SVG recovery.',bootError);
+          try{graphicsMode='svg';$('board').style.display='';svgBoard();}catch(svgError){console.error('SVG recovery also failed.',svgError);}
+          const status=$('status');if(status)status.textContent='The game encountered a startup error. The SVG board recovery was attempted; check the browser console for details.';
+        }
+        // Load WebGL in the background. The SVG board remains visible and playable meanwhile.
+        setGraphics(false);
+        initThree(false);
       })();
     </script>
   </body>

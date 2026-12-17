@@ -91,6 +91,21 @@
         height: 100dvh;
         padding: 24px;
       }
+
+      .mode-selector{width:100%;margin-top:14px;padding:11px;background:rgba(19,43,57,.88);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:6px}
+      .mode-selector-title{font:800 10px/1.4 ui-monospace,monospace;letter-spacing:1.2px;text-transform:uppercase;color:var(--mint);margin-bottom:2px}
+      .mode-choice,.map-choice{width:100%;text-align:left;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text);padding:8px 9px;font-size:11px;font-weight:750;cursor:pointer}
+      .mode-choice:hover,.map-choice:hover{background:#203b51}
+      .mode-choice.active,.map-choice.active{background:rgba(157,223,186,.16);border-color:var(--mint);color:#c9f3d7}
+      .map-options{display:grid;grid-template-columns:1fr;gap:3px;padding:2px 0 5px 12px;border-left:1px solid rgba(157,223,186,.35);margin-left:9px}
+      .map-choice{font-weight:600;color:var(--muted);padding:6px 8px}
+      .mode-note{font-size:9px;color:var(--muted);line-height:1.4;padding:2px 3px}
+      .eliminated-predator-tools{width:100%;margin-top:8px;padding:10px;border:1px solid rgba(235,177,107,.5);border-radius:10px;background:rgba(79,52,29,.25);display:none;gap:7px;flex-direction:column}
+      .eliminated-predator-tools select{width:100%;padding:7px;background:#172f40;color:var(--text);border:1px solid var(--line);border-radius:7px}
+      .predator-number{font-weight:900;paint-order:stroke;stroke:#152b39;stroke-width:3px;stroke-linejoin:round;fill:#fff;font-size:16px}
+      @media(max-width:900px){.mode-selector{margin-top:10px}.app{grid-template-columns:190px minmax(0,1fr) 260px;gap:10px;padding:12px}}
+      @media(max-width:700px){.app{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);}.sidebar{width:100%}.mode-selector{max-width:none}.map-options{grid-template-columns:repeat(3,minmax(0,1fr));padding-left:8px}}
+
       .sidebar {
         z-index: 2;
         min-width: 0;
@@ -2094,9 +2109,29 @@
           ><button class="btn" id="reset">Reset</button
           ><button class="btn" id="token-designs">Tokens</button>
         </div>
+        <section class="mode-selector" aria-label="Game mode and modular map selector">
+          <div class="mode-selector-title">Modes & modular maps</div>
+          <button class="mode-choice" id="sidebar-classic" type="button">▸ Classic</button>
+          <div class="map-options" aria-label="Classic map layouts">
+            <button class="map-choice" id="sidebar-map-a" type="button">Map A · Original</button>
+            <button class="map-choice" id="sidebar-map-b" type="button">Map B · Parallel roads</button>
+            <button class="map-choice" id="sidebar-map-c" type="button">Map C · Crossroads</button>
+          </div>
+          <button class="mode-choice" id="sidebar-colonization" type="button">Colonization</button>
+          <button class="mode-choice" id="sidebar-race" type="button">Great Habitat Race</button>
+          <p class="mode-note">Swap layouts to demonstrate the modular board system. Map A preserves the original board; Maps B and C load the existing road-network presets.</p>
+        </section>
+        <section class="eliminated-predator-tools" id="eliminated-predator-tools" aria-label="Eliminated player predator action">
+          <strong style="font-size:11px;color:#f0c58e">Eliminated player · predator die</strong>
+          <p style="font-size:10px;color:var(--muted)">Roll 1–6, then direct the matching numbered predator toward an opponent.</p>
+          <button class="btn" id="eliminated-predator-roll" type="button">Roll predator die</button>
+          <label style="font-size:10px">Target player<select id="eliminated-predator-target"></select></label>
+          <button class="btn primary" id="eliminated-predator-move" type="button" disabled>Move matching predator</button>
+          <p id="eliminated-predator-status" class="mode-note" aria-live="polite"></p>
+        </section>
 
         <footer>
-          VERSION 63 · WEBGL / SVG · GREAT HABITAT RACE<br /><button class="btn" id="history" hidden>Recent events</button>
+          VERSION 64 · MODULAR MAPS · WEBGL / SVG · GREAT HABITAT RACE<br /><button class="btn" id="history" hidden>Recent events</button>
         </footer><div id="shared-launch-wrap"><button id="shared-launch">Same Dispersal Capacity</button><button id="shared-help" aria-label="Same Dispersal Capacity rulebook">?</button></div>
       </aside>
       <section class="stage" aria-label="Square game board">
@@ -2773,7 +2808,7 @@
     </div>
   </section>
 </section>
-<footer class="book-footer">Fragmented Habitat · v52 · Habitat edition<button class="btn primary" data-close="help-dialog">Let’s play</button></footer></main></div></dialog>
+<footer class="book-footer">Fragmented Habitat · v64 · Habitat edition<button class="btn primary" data-close="help-dialog">Let’s play</button></footer></main></div></dialog>
     <dialog id="view-dialog">
       <h2>Move around the landscape</h2>
       <p>
@@ -8190,7 +8225,7 @@ $("deck").onclick = () => openHand(game.active);
               }
             }
             if(!custom)for(const officer of game.officers){const p=centre(officer.r,officer.s);piece('cyl','#326c9b',p.x,.12,p.z,.12,.24,.12);ball('#e4b590',p.x,.29,p.z,.13);piece('cyl','#284c73',p.x,.36,p.z,.16,.055,.16);}
-            for(const pred of game.predators.filter(p=>p.on&&p.placed)){const p=centre(pred.r,pred.s);animal(pred.kind,p.x,p.z,.75,0,null,predatorFacing(pred),true);}
+            for(const pred of game.predators.filter(p=>p.on&&p.placed)){const p=centre(pred.r,pred.s);animal(pred.kind,p.x,p.z,.75,0,null,predatorFacing(pred),true);addLabel('#'+(pred.number||'?'),'#f1d18a',p.x,.86,p.z,.30);}
             const grouped=new Map();for(const t of game.tokens.filter(t=>!t.out)){const loc=key(t.r,t.s);const arr=grouped.get(loc)||[];arr.push(t);grouped.set(loc,arr);}
             for(const arr of grouped.values())arr.forEach((t,i)=>{const p=centre(t.r,t.s),home=t.r===0&&!custom;const offset=home?centralDisplayOffset(t):{x:arr.length>1?(i-(arr.length-1)/2)*.15:0,z:0};const dx=offset.x,dz=offset.z,stage=raceStagePosition(t);animal(game.players[t.owner].animal.toLowerCase().replace(/\s+/g, ""),stage?stage.x:p.x+dx,stage?stage.z:p.z+dz,stage?.x!==undefined?.62:home?1.05:.85,t.cargo,t.owner,stage?Math.PI/2:animalFacing(t));});
             for(const [source,dest] of [[batches,meshes],[staticBatches,staticRaceMeshes]])for(const [kind,items] of Object.entries(source)){const m=new T.InstancedMesh(geometries[kind],mat,items.length);items.forEach(([matrix,c],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,c);});m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;world.add(m);dest.push(m);}
@@ -8510,6 +8545,147 @@ $("deck").onclick = () => openHand(game.active);
           };
         }
         // The renderer and computer may ask about the same card repeatedly, but the search above is cached.
+
+
+        // v64: reviewer-facing mode/map selector and numbered-predator elimination action.
+        (function installModeAndPredatorTools(){
+          const $id=id=>document.getElementById(id);
+          const modeButtons={classic:$id('sidebar-classic'),colonization:$id('sidebar-colonization'),race:$id('sidebar-race')};
+          const mapButtons={A:$id('sidebar-map-a'),B:$id('sidebar-map-b'),C:$id('sidebar-map-c')};
+          let selectedPredatorNumber=null;
+          function activeMap(){
+            if(!proto.active)return 'A';
+            const vals=Object.values(proto.playTiles||proto.tiles||{});
+            if(vals.some(t=>t.highwayLane!==undefined))return 'B';
+            if(vals.some(t=>t.type==='road'))return 'C';
+            return 'A';
+          }
+          function updateSelector(){
+            const race=!!game.raceMode;
+            const colon=game.mode==='reverse';
+            modeButtons.classic.classList.toggle('active',!race&&!colon);
+            modeButtons.colonization.classList.toggle('active',colon&&!race);
+            modeButtons.race.classList.toggle('active',race);
+            const map=activeMap();
+            Object.entries(mapButtons).forEach(([k,b])=>{b.classList.toggle('active',!race&&!colon&&map===k);b.setAttribute('aria-pressed',String(!race&&!colon&&map===k));});
+            Object.entries(modeButtons).forEach(([k,b])=>b.setAttribute('aria-pressed',String((k==='race'&&race)||(k==='colonization'&&colon)||(k==='classic'&&!race&&!colon))));
+            const tools=$id('eliminated-predator-tools');
+            const eligible=game.players.some(p=>p.eliminated);
+            tools.style.display=eligible?'flex':'none';
+            const target=$id('eliminated-predator-target');
+            const prior=target.value;
+            target.replaceChildren();
+            game.players.filter(p=>!p.eliminated).forEach(p=>{const o=document.createElement('option');o.value=String(p.id);o.textContent=`Player ${p.id+1}`;target.append(o);});
+            if([...target.options].some(o=>o.value===prior))target.value=prior;
+          }
+          const refresh=render;
+          // Existing render is the single source of truth for board/HUD; update selector after it.
+          const oldBoard=board;
+          board=function(){oldBoard();updateSelector();};
+          function requestMode(mode){
+            if(mode==='race'){
+              if(game.raceMode){updateSelector();return;}
+              const launch=$id('race-launch');if(launch)launch.click();else if(typeof startGreatHabitatRace==='function')startGreatHabitatRace();
+              return;
+            }
+            if(game.raceMode){const back=$id('race-back-classic');if(back)back.click();}
+            requestedMode=mode==='colonization'?'reverse':'classic';
+            $id('reset-title').textContent='Switch game mode?';
+            $id('mode-warning').hidden=false;
+            $id('mode-warning').textContent=mode==='colonization'?'Habitat Colonization: restart at the landscape edge and travel toward the center.':'Classic: restart in the original central habitat.';
+            $id('reset-dialog').showModal();
+          }
+          modeButtons.classic.addEventListener('click',()=>requestMode('classic'));
+          modeButtons.colonization.addEventListener('click',()=>requestMode('colonization'));
+          modeButtons.race.addEventListener('click',()=>requestMode('race'));
+          function chooseMap(which){
+            if(game.raceMode){const back=$id('race-back-classic');if(back)back.click();}
+            if(game.mode==='reverse'){
+              requestedMode='classic';$id('reset-title').textContent='Switch to Classic Map?';$id('mode-warning').hidden=false;$id('mode-warning').textContent='Changing to a Classic map starts a fresh Classic game.';$id('reset-dialog').showModal();
+              const once=()=>{if(game.mode==='classic'){applyMap(which);} $id('confirm-reset').removeEventListener('click',once);};
+              $id('confirm-reset').addEventListener('click',once,{once:true});return;
+            }
+            applyMap(which);
+          }
+          function applyMap(which){
+            if(which==='A'){
+              proto.active=false;proto.raceMode=false;proto.goalCells=null;preservedDefaultGame=null;
+              game=new Game({players:game.players.length,target:game.target,mode:'classic',shape:'square',predatorCount:game.predatorCount,predatorRollMode:game.predatorRollMode,capacity:game.capacity});
+              defaultResources=game.resourceSpaces.slice();defaultRich=new Set(game.goldenSpaces);applyPrototypeResources();applyPrototypeHomes();render();return;
+            }
+            // Reuse the existing, tested preset builder and deploy path rather than creating duplicate map logic.
+            const open=$id('prototype-launch');if(open)open.click();
+            const preset=$id(which==='B'?'preset-parallel':'preset-crossroads');
+            if(preset)preset.click();
+            const status=$id('prototype-status');
+            if(status)status.textContent += ' · Review the modular layout, then choose Deploy to play.';
+          }
+          mapButtons.A.addEventListener('click',()=>chooseMap('A'));
+          mapButtons.B.addEventListener('click',()=>chooseMap('B'));
+          mapButtons.C.addEventListener('click',()=>chooseMap('C'));
+          // Every newly placed predator receives a randomly assigned visible 1–6 identifier.
+          const addPredatorOriginal=GP.addPredator;
+          GP.addPredator=function(r,s,done){
+            const before=new Set(this.predators.map(p=>p.id));
+            const result=addPredatorOriginal.call(this,r,s,done);
+            const created=this.predators.find(p=>!before.has(p.id));
+            if(created)created.number=1+Math.floor(this.rng()*6);
+            return result;
+          };
+          // Number legacy/current predators that were created before this patch was installed.
+          game.predators.forEach(p=>{if(!Number.isInteger(p.number))p.number=1+Math.floor(game.rng()*6);});
+          const originalApplyHit=GP.applyHit;
+          GP.applyHit=function(t,free=false){
+            if(this.raceMode&&t&&!t.out){
+              this.returnFruit(t);const home=this.homeFor(t.owner);t.r=home.r;t.s=home.s;t.cargo=0;t.sourcePatch=null;t.loaded=false;t.out=false;
+              this.record(`${this.name(t)} was caught in Great Habitat Race and returned to the starting habitat. No player elimination occurs.`);
+              return;
+            }
+            return originalApplyHit.call(this,t,free);
+          };
+          function rollEliminatedDie(){
+            const eliminated=game.players.filter(p=>p.eliminated);
+            if(!eliminated.length)return;
+            const n=1+Math.floor(game.rng()*6);selectedPredatorNumber=n;
+            const pred=game.predators.find(p=>p.number===n&&p.on!==false&&p.placed!==false);
+            game.record(`Eliminated player rolled ${n} on the predator die.`);
+            if(!pred){$id('eliminated-predator-status').textContent=`No predator #${n} is on the board. Nothing moves.`;$id('eliminated-predator-move').disabled=true;render();return;}
+            $id('eliminated-predator-status').textContent=`Predator #${n} is available. Choose an opponent, then move it.`;
+            $id('eliminated-predator-move').disabled=false;render();
+          }
+          function moveNumberedPredator(){
+            if(!selectedPredatorNumber)return false;
+            const pred=game.predators.find(p=>p.number===selectedPredatorNumber&&p.on!==false&&p.placed!==false);
+            const targetOwner=Number($id('eliminated-predator-target').value);
+            const targets=game.tokens.filter(t=>!t.out&&t.owner===targetOwner&&!game.players[targetOwner]?.eliminated);
+            if(!pred||!targets.length)return false;
+            const a=squareCoordinate(pred.r,pred.s);
+            targets.sort((x,y)=>{const X=squareCoordinate(x.r,x.s),Y=squareCoordinate(y.r,y.s);return Math.abs(X.x-a.x)+Math.abs(X.z-a.z)-Math.abs(Y.x-a.x)-Math.abs(Y.z-a.z);});
+            const victim=targets[0],b=squareCoordinate(victim.r,victim.s);
+            const dx=Math.sign(b.x-a.x),dz=Math.sign(b.z-a.z);
+            const candidates=[{x:a.x+dx,z:a.z},{x:a.x,z:a.z+dz},{x:a.x+dx,z:a.z+dz}].filter(q=>q.x!==a.x||q.z!==a.z);
+            let next=null;
+            for(const q of candidates){const p=squarePosition(q.x,q.z);if(p.r<=RESOURCE&&!game.predatorAt(p.r,p.s,[pred.id])&&!game.houseCells?.has(key(p.r,p.s))){next=p;break;}}
+            if(!next){game.record(`Predator #${pred.number} could not advance toward Player ${targetOwner+1}; its position is unchanged.`);selectedPredatorNumber=null;render();return false;}
+            pred.r=next.r;pred.s=next.s;
+            game.record(`Eliminated player directed predator #${pred.number} toward Player ${targetOwner+1}.`);
+            const caught=game.tokens.find(t=>!t.out&&t.owner===targetOwner&&t.r===pred.r&&t.s===pred.s);
+            if(caught){
+              if(game.raceMode){game.returnFruit(caught);const home=game.homeFor(caught.owner);caught.r=home.r;caught.s=home.s;caught.out=false;game.record(`${game.name(caught)} was caught in Great Habitat Race and returned to the start.`);}
+              else {game.returnFruit(caught);caught.out=true;game.record(`${game.name(caught)} was caught by predator #${pred.number} and eliminated.`);if(!game.alive(targetOwner)){game.players[targetOwner].eliminated=true;game.deck.push(...game.players[targetOwner].hand.map(c=>c.type));game.players[targetOwner].hand=[];game.record(`Player ${targetOwner+1} has no surviving animals and is eliminated.`);}if(game.checkEnd())game.record('The match has ended after the predator attack.');}
+            }
+            selectedPredatorNumber=null;$id('eliminated-predator-move').disabled=true;$id('eliminated-predator-status').textContent='Predator action resolved.';render();return true;
+          }
+          $id('eliminated-predator-roll').addEventListener('click',rollEliminatedDie);
+          $id('eliminated-predator-move').addEventListener('click',moveNumberedPredator);
+          // SVG predator labels are layered over the existing predator artwork.
+          const oldSvgBoard=svgBoard;
+          svgBoard=function(){oldSvgBoard();const root=$id('board');root.querySelectorAll('.predator-number-label').forEach(n=>n.remove());for(const p of game.predators.filter(v=>v.on!==false&&v.placed!==false)){const pos=project(centre(p.r,p.s),0.12);const label=svg('text',{x:pos.x,y:pos.y-15,'text-anchor':'middle',class:'predator-number-label',fill:'#fff','font-size':17,'font-weight':950,'paint-order':'stroke','stroke':'#142b38','stroke-width':4,'pointer-events':'none'});label.textContent=String(p.number||'?');root.append(label);}};
+          // Keep selector state synchronized after every standard render call.
+          const oldRender=render;
+          render=function(){oldRender();updateSelector();};
+          updateSelector();
+        })();
 
         render();
         initThree();

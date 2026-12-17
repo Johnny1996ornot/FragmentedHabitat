@@ -2143,7 +2143,7 @@
         </section>
 
         <footer>
-          VERSION 70 · LEGACY CONTROL NULL GUARDS · MODULAR MAPS · WEBGL / SVG<br /><button class="btn" id="history" hidden>Recent events</button>
+          VERSION 71 · LEGACY CONTROL NULL GUARDS · MODULAR MAPS · WEBGL / SVG<br /><button class="btn" id="history" hidden>Recent events</button>
         </footer>
       </aside>
       <section class="stage" aria-label="Square game board">
@@ -5800,7 +5800,17 @@
             tileCache.clear(); cachedEntries = null; cachedGame = game; cachedCamera = cameraKey;
           } else root.querySelectorAll(":scope > .out-button").forEach(n=>n.remove());
           const occupiedKeys = new Set(game.tokens.filter(t=>!t.out).map(t=>key(t.r,t.s)));
-          const predatorKeys = new Set(game.predators.filter(t=>t.on&&t.placed).map(t=>key(t.r,t.s)));
+          const activePredators = game.predators.filter(t=>t.on&&t.placed);
+          const predatorKeys = new Set(activePredators.map(t=>key(t.r,t.s)));
+          const predatorDangerKeys = new Set();
+          for(const predator of activePredators){
+            const pc=squareCoordinate(predator.r,predator.s);
+            for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
+              if(dx===0&&dz===0)continue;
+              const q=squarePosition(pc.x+dx,pc.z+dz);
+              if(q.r<=RESOURCE)predatorDangerKeys.add(key(q.r,q.s));
+            }
+          }
           root.classList.toggle("panning", moveMode);
           if (rebuild) root.append(
             svg("polygon", {
@@ -5857,7 +5867,7 @@
             // Center, resource and median tiles have additional live scenery.
             // Tokens and predators use fresh nodes so closures never retain stale occupants.
             const dynamic = globalThis.FHTile(r,s)?.sharedHome || r === 0 || r === RESOURCE || r === ISLAND || occupiedKeys.has(location) || predatorKeys.has(location);
-            const stamp = `${occupiedKeys.has(location)}|${predatorKeys.has(location)}|${legal.has(location)}|${game.floodAt(r,s)?.kind || (game.floodAt(r,s) ? 'flood' : '')}|${!!game.fertilized?.has(location)}|${!!game.houseCells?.has(location)}|${globalThis.FHPrototype.active && game.harvested.has(location)}`;
+            const stamp = `${occupiedKeys.has(location)}|${predatorKeys.has(location)}|${predatorDangerKeys.has(location)}|${legal.has(location)}|${game.floodAt(r,s)?.kind || (game.floodAt(r,s) ? 'flood' : '')}|${!!game.fertilized?.has(location)}|${!!game.houseCells?.has(location)}|${globalThis.FHPrototype.active && game.harvested.has(location)}`;
             if (!dynamic && prior && prior.stamp === stamp) continue;
             const points = cell(r, s),
               style = shape(r, s),
@@ -5915,6 +5925,9 @@
                 class: "tile-top",
               }),
             );
+            if(predatorDangerKeys.has(location)){
+              g.append(svg('polygon',{points:polygon(points,.035),fill:'#ff2438','fill-opacity':'.27',stroke:'#ff3548','stroke-opacity':'.92','stroke-width':2.2*zoom,style:'filter:drop-shadow(0 0 5px #ff2438);pointer-events:none'}));
+            }
             const q = project(p);
             const override=globalThis.FHTile(r,s);
             const flood=game.floodAt(r,s);
@@ -5940,7 +5953,7 @@
               if(kind==='home'&&!override.sharedHome)g.append(svg('text',{x:q.x,y:q.y+5*zoom,'text-anchor':'middle','font-size':15*zoom,'pointer-events':'none'},'⌂'));
               if((kind==='food'||kind==='rich')&&!game.harvested.has(key(r,s)))fruit(g,p,kind==='rich');
               if(kind==='road'&&Number.isInteger(override?.highwayLane)&&override.highwayLane<3){
-                const cp=squareCoordinate(r,s), z=(cp.z+.49)*SQUARE_UNIT;
+                const cp=squareCoordinate(r,s), z=cp.z*SQUARE_UNIT;
                 const left=project({x:(cp.x-.5)*SQUARE_UNIT,z},.09);
                 const right=project({x:(cp.x+.5)*SQUARE_UNIT,z},.09);
                 const center=override.highwayLane===1;
@@ -7343,7 +7356,7 @@ $("deck").onclick = () => openHand(game.active);
           for(let z=-maxN;z<=maxN;z++)for(let x=-maxN;x<=maxN;x++){
             const t=entryAt(x,z);if(t?.type!=='road'||!Number.isInteger(t.highwayLane)||t.highwayLane>=3)continue;
             const center=t.highwayLane===1;
-            lines.append(svg('path',{d:`M${x-.5} ${z+.49} H${x+.5}`,stroke:center?'#ffdf6c':'#e2e7e8','stroke-width':center?.16:.08,...(center?{}:{'stroke-dasharray':'.28 .16'}),fill:'none'}));
+            lines.append(svg('path',{d:`M${x-.5} ${z} H${x+.5}`,stroke:center?'#ffdf6c':'#e2e7e8','stroke-width':center?.16:.08,...(center?{}:{'stroke-dasharray':'.28 .16'}),fill:'none'}));
           }
           for(let z=-maxN;z<=maxN;z++)for(let x=-maxN;x<=maxN;x++)if(typeAt(x,z)==='roundabout'){
             lines.append(svg('circle',{cx:x,cy:z,r:1,class:'roundabout-mark'}));
@@ -8115,7 +8128,7 @@ $("deck").onclick = () => openHand(game.active);
             const boxLocal=(c,dx,dy,dz,a,b,d,ry=0)=>{const [wx,wz]=tr(dx,dz);piece('box',c,wx,y+dy*k,wz,a*k,b*k,d*k,0,facing+ry,0);};
             const coneLocal=(c,dx,dy,dz,a,b,d,ry=0)=>{const [wx,wz]=tr(dx,dz);piece('cone',c,wx,y+dy*k,wz,a*k,b*k,d*k,0,facing+ry,0);};
             if(owner!==null)piece('cyl',COLORS[owner],x,.025,z,.25*k,.04,.25*k);
-            if(predator){piece('ring','#d86d74',x,.03,z,.33*k,.33*k,.33*k,Math.PI/2);}
+            if(predator){piece('ring','#ff263f',x,.035,z,1.05*k,1.05*k,1.05*k,Math.PI/2);piece('ring','#ff6674',x,.04,z,.78*k,.78*k,.78*k,Math.PI/2);}
             if(kind==='snake'){for(let i=0;i<5;i++)b(fur,Math.sin(i*1.2)*.07,.055,(i-2)*.048,.095);b(belly,0,.105,.13,.12,.095,.15);if(predator){for(const d of [-1,1])b('#be3e45',d*.045,.12,.165,.022);}return;}
             if(kind==='beetle'){b(fur,0,.13,0,.24,.22,.34);b('#203c32',0,.12,.15,.15);for(let i=0;i<3;i++){b('#294f40',-.14,.05,(i-1)*.1,.12,.045,.055);b('#294f40',.14,.05,(i-1)*.1,.12,.045,.055);}if(predator){for(const d of [-1,1])b('#be3e45',d*.06,.14,.16,.024);}}
             else{
@@ -8162,14 +8175,14 @@ $("deck").onclick = () => openHand(game.active);
             const staticBatches={};batchTarget=batches;
             box('#294e40',0,-.24,0,edge*2+.12,.46,edge*2+.12);
             const possible=threeTargets(),legal=new Set(possible.filter(p=>p.r<=RESOURCE).map(p=>key(p.r,p.s)));
-            const danger=new Set();for(const pred of game.predators.filter(p=>p.on&&p.placed)){const q=squareCoordinate(pred.r,pred.s);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const a=squarePosition(q.x+dx,q.z+dz);if(a.r<=RESOURCE)danger.add(key(a.r,a.s));}}
+            const danger=new Set();for(const pred of game.predators.filter(p=>p.on&&p.placed)){const q=squareCoordinate(pred.r,pred.s);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){if(dx===0&&dz===0)continue;const a=squarePosition(q.x+dx,q.z+dz);if(a.r<=RESOURCE)danger.add(key(a.r,a.s));}}
             const custom=protoActive();
             for(let r=0;r<=RESOURCE;r++)for(let s=0;s<(r===0&&!custom?1:game.laneSize(r));s++){
               const p=centre(r,s),x=p.x,z=p.z,tile=globalThis.FHTile(r,s),loc=key(r,s),wide=r===0&&!custom?unit*11:unit;
               const hazard=game.floodAt(r,s),fert=game.fertilized?.has(loc);
               let ground=shape(r,s).fill;
               if(!custom&&r===RESOURCE&&game.mode==='reverse'){const owner=game.players.find(p=>game.homeEntries(p.id).includes(s));ground=owner?COLORS[owner.id]:'#65935f';}
-              if(fert)ground='#3a9354';if(danger.has(loc)&&!hazard)ground='#d08b91';if(game.houseCells?.has(loc))ground='#9b795f';
+              if(fert)ground='#3a9354';if(danger.has(loc)&&!hazard)ground='#ed737e';if(game.houseCells?.has(loc))ground='#9b795f';
               if(hazard)ground=hazard.kind==='landslide'?'#a36a48':'#3aa4d6';
               box(ground,x,-.022,z,wide*.965,.07,wide*.965);
               if(legal.has(loc))box('#f5df84',x,.019,z,wide*.87,.025,wide*.87);

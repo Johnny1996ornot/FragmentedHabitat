@@ -2086,7 +2086,9 @@
 </style>
   <style>
 #help-dialog[open]{display:flex;flex-direction:column;overflow:hidden;}
-#help-dialog .unified-help{position:relative;top:auto;flex:none;display:block;padding:20px clamp(20px,4vw,72px) 0;}\n#help-dialog .book-scroll>.unified-help{display:block;}\n#help-dialog .book-scroll>.book-tabs{position:sticky;} 
+#help-dialog .unified-help{position:relative;top:auto;flex:none;display:block;padding:20px clamp(20px,4vw,72px) 0;}
+#help-dialog .book-scroll>.unified-help{display:block;}
+#help-dialog .book-scroll>.book-tabs{position:sticky;} 
 #help-dialog .help-top{display:flex;justify-content:space-between;align-items:center;gap:16px;}
 #help-dialog .unified-help h2{font-size:clamp(30px,3vw,52px);line-height:1.15;margin:5px 0;}
 #help-dialog .unified-help .book-intro{max-width:1250px;margin:10px 0 16px;font-size:clamp(13px,1.1vw,17px);}
@@ -2112,13 +2114,169 @@
 #help-dialog .board-architecture-grid svg{display:block;width:100%;height:auto;max-height:260px}
 #help-dialog .book-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-behavior:smooth;overflow-anchor:none;-webkit-overflow-scrolling:touch}
 #help-dialog .book-tabs{position:sticky;top:0;z-index:20;background:rgba(8,31,47,.98);backdrop-filter:blur(8px);padding:10px 0 12px;margin:0 0 16px;border-bottom:1px solid rgba(157,223,186,.22)}
-#help-dialog .book-header{position:static;top:auto;flex:none}\n#help-dialog .book-actions{position:fixed;top:24px;right:clamp(18px,3.6vw,68px);z-index:50}
+#help-dialog .book-header{position:static;top:auto;flex:none}
+#help-dialog .book-actions{position:fixed;top:24px;right:clamp(18px,3.6vw,68px);z-index:50}
 #help-dialog .unified-help{padding-bottom:0}
 #help-dialog .book-content{padding-top:14px;contain:layout style}
 #help-dialog .book-panel{content-visibility:auto;contain-intrinsic-size:900px}
 #help-dialog .book-panel.active{content-visibility:visible}
 @media(max-width:760px){#help-dialog .board-architecture-grid{grid-template-columns:1fr}#help-dialog .book-actions{top:12px;right:12px}#help-dialog .book-actions .btn{font-size:11px;padding:7px 9px}#help-dialog .book-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}}
-</style></head>
+</style>
+<style id="v73-reader-and-sidebar-fixes">
+  /* The optional global rule is visually separated from the rulebook launcher. */
+  #help.rulebook-launch { display: flex !important; width: max-content; margin: 8px 0 16px !important; }
+  .shared-rule-control { display: block; margin-top: 12px !important; margin-bottom: 14px !important; }
+
+  /* Modes live only in the dedicated Modes & Modular Maps selector. */
+  #board-mode { display: none !important; }
+
+  /* The rulebook itself is a fixed viewport; only .book-scroll is scrollable. */
+  #help-dialog[open] {
+    position: fixed !important;
+    inset: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+  #help-dialog > .book-actions-fixed {
+    position: fixed !important;
+    top: 24px !important;
+    right: clamp(18px, 3.6vw, 68px) !important;
+    z-index: 1000 !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    width: auto;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: auto;
+  }
+  #help-dialog .book-scroll {
+    position: relative;
+    display: block;
+    flex: 1 1 auto !important;
+    width: 100%;
+    min-width: 0;
+    min-height: 0 !important;
+    height: 100%;
+    max-height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: auto !important;
+    scroll-snap-type: none !important;
+    overflow-anchor: none;
+    scrollbar-gutter: stable;
+  }
+  #help-dialog .book-header,
+  #help-dialog .unified-help {
+    position: relative !important;
+    top: auto !important;
+    flex: none !important;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 22px clamp(20px, 4vw, 72px) 8px !important;
+    border: 0;
+    background: #0b2133;
+  }
+  #help-dialog .help-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 16px;
+    min-height: 60px;
+  }
+  #help-dialog .help-top > div:first-child { min-width: 0; }
+  #help-dialog .unified-help h2 {
+    margin: 5px 0;
+    font-size: clamp(30px, 3vw, 52px);
+    line-height: 1.15;
+  }
+  #help-dialog .unified-help .book-intro {
+    max-width: 1250px;
+    margin: 10px 0 16px;
+    font-size: clamp(13px, 1.1vw, 17px);
+  }
+  #help-dialog .book-tabs {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 40 !important;
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+    margin: 0 0 14px !important;
+    padding: 10px clamp(20px, 4vw, 72px) 12px !important;
+    border-top: 1px solid rgba(157, 223, 186, .12);
+    border-bottom: 1px solid rgba(157, 223, 186, .22);
+    background: rgba(8, 31, 47, .98) !important;
+    backdrop-filter: blur(8px);
+    transform: none !important;
+  }
+  #help-dialog .book-tab { flex: 0 0 auto; white-space: nowrap; }
+  #help-dialog .book-content {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none !important;
+    margin: 0;
+    padding: 14px clamp(20px, 4vw, 72px) 48px !important;
+    contain: none !important;
+  }
+  #help-dialog .book-panel {
+    content-visibility: visible !important;
+    contain: none !important;
+  }
+  #help-dialog .book-panel:not(.active) { display: none !important; }
+  #help-dialog .book-panel.active { display: block !important; }
+  #help-dialog .cards-grid { gap: 18px; align-items: stretch; }
+  #help-dialog .cards-grid > .rule-card { min-width: 0; overflow-wrap: anywhere; }
+
+  @media (max-width: 760px) {
+    #help-dialog > .book-actions-fixed { top: 12px !important; right: 12px !important; }
+    #help-dialog .book-actions-fixed .btn { font-size: 11px; padding: 7px 9px; }
+    #help-dialog .unified-help { padding: 14px 16px 8px !important; }
+    #help-dialog .book-tabs {
+      flex-wrap: nowrap !important;
+      justify-content: flex-start;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      padding: 9px 16px 11px !important;
+      gap: 7px;
+    }
+    #help-dialog .book-tab { font-size: 12px; padding: 8px 10px; }
+    #help-dialog .book-content { padding: 14px 16px 36px !important; }
+  }
+  @media print {
+    #help-dialog[open] { position: static !important; display: block !important; width: 100% !important; height: auto !important; max-height: none !important; overflow: visible !important; }
+    #help-dialog > .book-actions-fixed { display: none !important; }
+    #help-dialog .book-scroll { display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; }
+    #help-dialog .book-header { position: static !important; }
+    #help-dialog .book-tabs { display: none !important; }
+    #help-dialog .book-panel { display: block !important; }
+  }
+</style>
+
+</head>
   <body>
     <main class="app">
       <aside class="sidebar">
@@ -2165,7 +2323,7 @@
         </section>
 
         <footer>
-          VERSION 71 · LEGACY CONTROL NULL GUARDS · MODULAR MAPS · WEBGL / SVG<br /><button class="btn" id="history" hidden>Recent events</button>
+          VERSION 73 · RULEBOOK SCROLL & SIDEBAR CLEANUP · WEBGL / SVG<br /><button class="btn" id="history" hidden>Recent events</button>
         </footer>
       </aside>
       <section class="stage" aria-label="Square game board">
@@ -2306,7 +2464,7 @@
       <div id="hand-list"></div>
       <button class="btn" data-close="hand-dialog">Close</button>
     </dialog>
-    <dialog id="help-dialog"><div class="book-scroll"><header class="book-header unified-help"><div class="help-top"><div><span class="book-eyebrow">FRAGMENTED HABITAT · RULEBOOK · HABITAT EDITION</span><h2>How to Play</h2></div><div class="book-actions"><button class="btn" onclick="window.print()">Print rules</button><button class="btn primary" data-close="help-dialog">Back to game ×</button></div></div><p class="book-intro">Explore a modular landscape, collect food, survive hunters and predators, and expand or colonize habitat. Choose Classic, Colonization or Great Habitat Race. Same Dispersal Capacity is an optional turn rule that can be enabled independently in any mode. Classic begins with one habitat plot, three stored food and five cards. Delivered food can be exchanged one-for-one for plots; spend one stored food or surrender one plot to revive a fallen animal.</p></header><nav class="book-tabs" aria-label="Rulebook sections"><button class="book-tab active" data-help-tab="overview" aria-pressed="true">Overview & Setup</button><button class="book-tab" data-help-tab="board" aria-pressed="false">Reading the Board</button><button class="book-tab" data-help-tab="modes" aria-pressed="false">Game Modes</button><button class="book-tab" data-help-tab="turns" aria-pressed="false">Turn Sequence</button><button class="book-tab" data-help-tab="hazards" aria-pressed="false">Hazards & Survival</button><button class="book-tab" data-help-tab="competition" aria-pressed="false">Competition</button><button class="book-tab" data-help-tab="cards" aria-pressed="false">Cards</button><button class="book-tab" data-help-tab="content" aria-pressed="false">Game Content</button><button class="book-tab" data-help-tab="rights" aria-pressed="false">Copyright &amp; Licensing</button></nav><main class="book-content"><section class="book-panel active" data-help-panel="overview"><div class="book-setup"><strong>1–8 players · human or CPU</strong><span>1 animal</span><span>3 stored food</span><span>5 cards · ready immediately</span></div><section class="rule-card mode-definition-card"><h3>Game modes</h3><p><strong>Classic</strong> and <strong>Colonization</strong> are the two core game modes. <strong>Great Habitat Race</strong> is a special race variant within Colonization, not a separate core mode. Maps A, B and C are modular board layouts that can be used with the applicable game mode.</p></section><div class="rule-grid"><section class="rule-card"><h4>Classic</h4><p>Start in the central habitat with 1 claimed plot.</p><h4>How to win Classic</h4><p>Claim the most habitat plots when all 36 plots are occupied or all resource patches are empty. The last surviving player also wins.</p></section><section class="rule-card"><h4>Colonization</h4><p>Start at the edge with 0 central plots.</p><h4>How to win Colonization</h4><p>Settle six animals first, or have the most settlers when carrying capacity is reached. The last surviving player also wins.</p></section></div></section><section class="book-panel" data-help-panel="board"><section class="board-guide" id="book-map">
+    <dialog id="help-dialog"><div class="book-actions book-actions-fixed" role="group" aria-label="Rulebook controls"><button class="btn" onclick="window.print()">Print rules</button><button class="btn primary" data-close="help-dialog">Back to game ×</button></div><div class="book-scroll"><header class="book-header unified-help"><div class="help-top"><div><span class="book-eyebrow">FRAGMENTED HABITAT · RULEBOOK · HABITAT EDITION</span><h2>How to Play</h2></div></div><p class="book-intro">Explore a modular landscape, collect food, survive hunters and predators, and expand or colonize habitat. Choose Classic or Colonization; Great Habitat Race is a special Colonization variant. Same Dispersal Capacity is an optional turn rule that can be enabled independently in any mode. Classic begins with one habitat plot, three stored food and five cards. Delivered food can be exchanged one-for-one for plots; spend one stored food or surrender one plot to revive a fallen animal.</p></header><nav class="book-tabs" aria-label="Rulebook sections"><button class="book-tab active" data-help-tab="overview" aria-pressed="true">Overview & Setup</button><button class="book-tab" data-help-tab="board" aria-pressed="false">Reading the Board</button><button class="book-tab" data-help-tab="modes" aria-pressed="false">Game Modes</button><button class="book-tab" data-help-tab="turns" aria-pressed="false">Turn Sequence</button><button class="book-tab" data-help-tab="hazards" aria-pressed="false">Hazards & Survival</button><button class="book-tab" data-help-tab="competition" aria-pressed="false">Competition</button><button class="book-tab" data-help-tab="cards" aria-pressed="false">Cards</button><button class="book-tab" data-help-tab="content" aria-pressed="false">Game Content</button><button class="book-tab" data-help-tab="rights" aria-pressed="false">Copyright &amp; Licensing</button></nav><main class="book-content"><section class="book-panel active" data-help-panel="overview"><div class="book-setup"><strong>1–8 players · human or CPU</strong><span>1 animal</span><span>3 stored food</span><span>5 cards · ready immediately</span></div><section class="rule-card mode-definition-card"><h3>Game modes</h3><p><strong>Classic</strong> and <strong>Colonization</strong> are the two core game modes. <strong>Great Habitat Race</strong> is a special race variant within Colonization, not a separate core mode. Maps A, B and C are modular board layouts that can be used with the applicable game mode.</p></section><div class="rule-grid"><section class="rule-card"><h4>Classic</h4><p>Start in the central habitat with 1 claimed plot.</p><h4>How to win Classic</h4><p>Claim the most habitat plots when all 36 plots are occupied or all resource patches are empty. The last surviving player also wins.</p></section><section class="rule-card"><h4>Colonization</h4><p>Start at the edge with 0 central plots.</p><h4>How to win Colonization</h4><p>Settle six animals first, or have the most settlers when carrying capacity is reached. The last surviving player also wins.</p></section></div></section><section class="book-panel" data-help-panel="board"><section class="board-guide" id="book-map">
 <h3>Read the board</h3>
 <p>
             Follow the numbers from the centre to the edge. These maps identify
@@ -2842,7 +3000,7 @@
     </div>
   </section>
 </section>
-<footer class="book-footer">Fragmented Habitat · v72 · Habitat edition<button class="btn primary" data-close="help-dialog">Let’s play</button></footer></main></div></dialog>
+<footer class="book-footer">Fragmented Habitat · v73 · Habitat edition<button class="btn primary" data-close="help-dialog">Let’s play</button></footer></main></div></dialog>
     <dialog id="view-dialog">
       <h2>Move around the landscape</h2>
       <p>
@@ -6996,7 +7154,7 @@
                 function setHelpPanel(panel){
           document.querySelectorAll('#help-dialog .book-tab').forEach(btn=>btn.classList.toggle('active', btn.dataset.helpTab===panel));
           document.querySelectorAll('#help-dialog .book-panel').forEach(sec=>sec.classList.toggle('active', sec.dataset.helpPanel===panel));
-          const box=document.querySelector('#help-dialog .book-scroll'); if(box) box.scrollTo({top:0,behavior:"instant"}); document.querySelectorAll('#help-dialog .book-tab').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.helpTab===panel)));
+          const box=document.querySelector('#help-dialog .book-scroll'); if(box) box.scrollTo({top:0,left:0,behavior:"auto"}); document.querySelectorAll('#help-dialog .book-tab').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.helpTab===panel)));
         }
         document.addEventListener('click', (ev)=>{
           const btn=ev.target.closest('#help-dialog .book-tab');
@@ -7007,7 +7165,7 @@ $("deck").onclick = () => openHand(game.active);
           $("help").onclick = () => {
             setHelpPanel(game.shared?"modes":"overview");
           $("help-dialog").showModal();
-          $("help-dialog").scrollTop = 0;
+          const readerScroll=document.querySelector("#help-dialog .book-scroll"); if(readerScroll) readerScroll.scrollTop=0;
         };
         const modeGuideButton=document.getElementById('mode-guide-open');
         if(modeGuideButton) modeGuideButton.addEventListener('click',()=>{setHelpPanel('modes');document.getElementById('help-dialog').showModal();});
@@ -8793,5 +8951,6 @@ $("deck").onclick = () => openHand(game.active);
         initThree(false);
       })();
     </script>
-  <!-- Fragmented Habitat v72: rulebook taxonomy, board architecture, race endpoint, spacing and reader navigation fixes. -->\n</body>
+  <!-- Fragmented Habitat v73: fixed rulebook actions, sticky tabs alignment, native reader scrolling and single mode selector. -->
+</body>
 </html>
